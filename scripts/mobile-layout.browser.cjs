@@ -2,18 +2,18 @@
 // Focused native footer / Help regression in the existing unprivileged PR job.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url'),{chromium}=require('playwright');
-const cfg={"slug": "pdf-pipeline-builder", "file": "dist/index.html", "bp": 760, "badge": "localBadge", "footer": "main > footer", "nav": "#mobileActionBar", "body": ".dialog-body", "header": ".dialog-head", "end": "[data-i18n=\"helpGraphNote\"]", "close": "#helpCloseButton"};
+const cfg={"slug": "pdf-pipeline-builder", "file": "dist/index.html", "bp": 760, "badge": "localBadge", "footer": "main > footer", "nav": "#mobileActionBar", "body": ".dialog-body", "header": ".dialog-head", "end": "[data-i18n=\"thirdPartyTitle\"]", "close": "#helpCloseButton"};
 const evidence=path.resolve('test-results/mobile-layout');
 async function bounds(locator,width,height,label,vertical=true){const r=await locator.boundingBox();assert.ok(r&&r.x>=-1&&r.x+r.width<=width+1&&(!vertical||(r.y>=-1&&r.y+r.height<=height+1)),label+': visible controls fit '+JSON.stringify(r));}
 // Check rendered geometry, including clipping by an ancestor (isVisible alone misses it).
 async function auditHeader(page, label) {
-  const badge = page.locator('header #versionBadge');
-  assert.equal(await badge.textContent(), 'v' + require('../app.config.json').version, label + ': current header version');
-  assert.equal(await badge.isVisible(), true, label + ': version visible');
-  const clipped = await badge.evaluate(el => {
+  const name = page.locator('header #brandName');
+  assert.equal(await name.textContent(), 'PDF Pipeline Builder', label + ': product name');
+  assert.equal(await page.locator('header #versionBadge').count(), 0, label + ': no header version');
+  const clipped = await name.evaluate(el => {
     const r = el.getBoundingClientRect(), problems = [];
     if (r.width <= 0 || r.height <= 0 || r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) problems.push('outside viewport');
-    if (el.scrollWidth > el.clientWidth + 1) problems.push('version text clipped');
+    if (el.scrollWidth > el.clientWidth + 1) problems.push('app name clipped');
     for (let p = el.parentElement; p; p = p.parentElement) {
       const s = getComputedStyle(p), b = p.getBoundingClientRect();
       if (/hidden|clip|auto|scroll/.test(s.overflowX) && (r.left < b.left - 1 || r.right > b.right + 1)) problems.push('ancestor clips x: ' + p.className);
@@ -21,7 +21,7 @@ async function auditHeader(page, label) {
     }
     return problems;
   });
-  assert.deepEqual(clipped, [], label + ': complete header version remains readable');
+  assert.deepEqual(clipped, [], label + ': complete app name remains readable');
   const help = page.locator('#helpButton svg');
   assert.equal(await help.isVisible(), true, label + ': Help icon visible');
   assert.ok(await help.evaluate(svg => {
@@ -31,6 +31,25 @@ async function auditHeader(page, label) {
   const shield = page.locator('.local-badge svg');
   if (await shield.count()) {
     assert.ok(await shield.evaluate(svg => [...svg.querySelectorAll('path')].some(p => /^M12 3 5 6/.test(p.getAttribute('d')))), label + ': local-processing shield');
+  }
+}
+
+
+// An unclipped app header is not useful if PDF Input or PDF Output is off the canvas.
+async function auditStarter(page, label, touchTargets) {
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const rects = await page.locator('.canvas-panel').evaluate(panel => {
+    const bounds = panel.getBoundingClientRect();
+    return [...panel.querySelectorAll('.nec-node')].map(node => {
+      const r = node.getBoundingClientRect();
+      return { id:node.dataset.nodeId, h:r.height,
+        visible:r.left >= bounds.left && r.right <= bounds.right && r.top >= bounds.top && r.bottom <= bounds.bottom };
+    });
+  });
+  assert.equal(rects.length, 4, label + ': four starter nodes');
+  for (const rect of rects) {
+    assert.ok(rect.visible, label + ': clipped ' + rect.id);
+    if (touchTargets) assert.ok(rect.h >= 40, label + ': tiny ' + rect.id + ' target: ' + rect.h);
   }
 }
 
@@ -47,7 +66,13 @@ async function main(){
     await page.goto(pathToFileURL(path.resolve(file)).href);await page.locator('#helpButton').waitFor();
     await page.waitForFunction(()=>typeof document.querySelector('#helpButton').onclick==='function');
     if(await page.locator('html').getAttribute('lang')!==language)await page.locator('#languageButton').click();
+    const phone=width<=cfg.bp&&height>=568&&height>width;
+    await auditStarter(page,label,phone);
     const badge=page.locator('[data-i18n="'+cfg.badge+'"]');assert.equal((await badge.textContent()).trim(),language==='ja'?'完全ローカル処理':'Fully local processing');
+    const version = require('../app.config.json').version;
+    assert.equal(await badge.isVisible(),width>cfg.bp,label+': desktop privacy badge');
+    assert.equal(await page.locator('#footerVersion').textContent(),'v'+version,label+': footer version');
+    assert.equal(await page.locator('.footer-link').getAttribute('href'),'https://github.com/ttomohisa/htmlapps-pdf-pipeline-builder',label+': source link');
     if(await badge.isVisible())await bounds(badge,width,height,label,false);
     assert.equal(await page.locator(cfg.footer).isVisible(),width>cfg.bp,label+': informational footer');
     if(cfg.slug==='temporary-links'){
@@ -71,18 +96,33 @@ async function main(){
      if(cfg.slug==='temporary-links')await page.waitForFunction(()=>getComputedStyle(document.querySelector('#toast')).opacity==='0',{},{timeout:8000});
      await page.screenshot({path:path.join(evidence,`${language}-${width}.png`)});
     }
+    await auditStarter(page,label+' resize',phone);
     await auditHeader(page, label);
         await page.locator('#helpButton').click();
         const visibleHelpText = await page.locator('#helpDialog').innerText();
         assert.doesNotMatch(visibleHelpText, /(?:EN\s*\/\s*JA|JA\s*[\/／]\s*EN|ヘッダーのEN|Use EN in the header)/, label + ': redundant language instructions removed');
         assert.match(visibleHelpText, language === 'ja' ? /アイコン.*読み上げ名.*ツールチップ/ : /Icon labels and tooltips/i, label + ': useful adjacent Help guidance retained');
-const body=page.locator('#helpDialog '+cfg.body);await body.evaluate(el=>{el.scrollTop=el.scrollHeight;});
-    if(cfg.slug==='video-compressor'){assert.equal(await page.locator('main #versionText').count(),0);assert.match(await page.locator('#versionText').textContent(),/v\d+\.\d+/);assert.match(await page.locator('#ffmpegVersionText').textContent(),/FFmpeg WASM Builder/);}
+    const body=page.locator('#helpDialog '+cfg.body);
+    const info=body.locator('.build-details');
+    assert.equal(await info.locator('.about-icon circle').count(),2,label+': round info mark');
+    assert.equal(await info.locator('[data-i18n="buildInfo"]').innerText(),language==='ja'?'アプリ情報':'About this app');
+    await info.locator(':scope > summary').click();
+    assert.equal(await info.locator('#buildVersion').innerText(),version,label+': actual app version');
+    const utc=await page.evaluate(()=>new Date(PDFPipelineBuilderApp.build.generatedAtUtc).toISOString().slice(0,16).replace('T',' ')+' UTC');
+    assert.equal(await info.locator('#builtAt').innerText(),utc,label+': actual build time');
+    assert.match(await info.innerText(),/MIT License/);
+    assert.match(await info.innerText(),/pdf-lib/);
+    assert.match(await info.innerText(),/PDF\.js/);
+    await body.evaluate(el=>{el.scrollTop=el.scrollHeight;});
     const end=await page.locator(cfg.end).evaluate(el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t,last;while(t=walker.nextNode())if(t.textContent.length)last=t;const range=document.createRange();range.setStart(last,last.textContent.length-1);range.setEnd(last,last.textContent.length);const r=range.getBoundingClientRect();let top=0,bottom=innerHeight;for(let p=el.parentElement;p;p=p.parentElement){if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}}return{top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};});
     assert.ok(end.top>=end.clipTop-1&&end.bottom<=end.clipBottom+1,label+': final Help content reachable '+JSON.stringify(end));assert.ok(await body.evaluate(el=>el.scrollWidth<=el.clientWidth+1),label+': Help width');await bounds(page.locator('#helpDialog '+cfg.header),width,height,label);
     const modal=await page.locator('#helpDialog').boundingBox(),point=[[1,1],[width-1,1],[1,height-1],[width-1,height-1]].find(([x,y])=>x<modal.x||x>modal.x+modal.width||y<modal.y||y>modal.y+modal.height);assert.ok(point,label+': genuine backdrop point');
     const y=await page.evaluate(()=>scrollY);await page.mouse.move(...point);await page.mouse.wheel(0,400);await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>scrollY),y,label+': background locked');
-    await page.keyboard.press('Escape');assert.equal(await page.locator('#helpDialog').isVisible(),false);await page.locator('#helpButton').click();await page.locator(cfg.close).click();assert.equal(await page.locator('#helpDialog').isVisible(),false);
+    await page.keyboard.press('Escape');assert.equal(await page.locator('#helpDialog').isVisible(),false);await page.locator('#helpButton').click();
+    assert.equal(await body.evaluate(el=>el.scrollTop),0,label+': Help starts at the top on reopen');
+    await page.mouse.click(...point);
+    assert.equal(await page.locator('#helpDialog').isVisible(),false,label+': backdrop dismisses Help');
+    await page.locator('#helpButton').click();await page.locator(cfg.close).click();assert.equal(await page.locator('#helpDialog').isVisible(),false);
     assert.deepEqual(errors,[],label+': console errors');assert.deepEqual(requests,[],label+': runtime requests');console.log('PASS '+label);
    }catch(error){await page.screenshot({path:path.join(evidence,'failure.png')}).catch(()=>{});throw new Error(label+': '+error.message,{cause:error});}finally{await context.close();}
   }

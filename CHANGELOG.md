@@ -1,16 +1,19 @@
 # Changelog
 
+## 1.1.6
+
+- Insert a compatible page operation into a selected connection. Keep both endpoint ports and restore the original connection with one Undo.
+- Show source files and page numbers in result previews, without adding labels to the PDF.
+- Explain empty, unreadable or protected PDF inputs in Japanese and English, keeping the previously loaded file on a failed replacement.
+- Publish requested versions automatically after the exact main revision verifies, without overwriting tags or existing releases.
+- Show the full app name instead of a header version. Put the version, UTC build time and bundled licenses at the end of Help; keep version, MIT and GitHub in the desktop footer.
+- Shorten Japanese and English instructions and reduce redundant frames in the editor. Keep desktop drag controls and the mobile action bar, without the mobile footer, privacy badge or drag hint.
+- Stack starter nodes on portrait phones, keep fitted views in bounds on resize and prevent canvas clipping in short windows. Saved node positions and PDF processing stay unchanged.
+
 ## 1.1.5 - 2026-10-27
 
 - Keep the header version badge visible at narrow widths by truncating only the app title.
 - Remove redundant language-switching instructions from Japanese and English Help. Preserve the adjacent state-retention, accessibility, and dialog guidance where present.
-
-
-## Unreleased
-
-- Hide only the informational footer in the existing smartphone layout; keep controls and desktop visibility unchanged.
-
-- Clarify Japanese and English help by removing internal layout, implementation, and audit commentary while preserving usage guidance and cautions.
 
 ## 1.1.4 - 2026-10-10
 

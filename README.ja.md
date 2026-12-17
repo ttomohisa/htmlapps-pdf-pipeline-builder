@@ -6,46 +6,29 @@
 
 [English README](README.md)
 
-PDFの処理手順をノードで組み立て、繰り返し使えるPipelineとして保存できる、完全ローカル処理の単一HTML Webアプリです。途中結果を確認しながら処理を組み、よく使う手順はRecipeとして保存して、別のPDFへ再利用できます。
+PDFのページを抜き出し、順番を変えたり、別のPDFと結合したりできます。よく使う手順は保存して、別のPDFにも使えます。
 
 ## 🚀 デモ
 
 ### [GitHub PagesでPDF Pipeline Builderを開く](https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/)
 
-GitHub Pagesから最初のHTMLを読み込んだ後、選択したPDF、途中結果Preview、Recipe実行、生成PDFは端末内で処理されます。アプリから選択したPDFをサーバーへアップロードしません。
+PDFはブラウザー内で処理します。ファイルはアップロードしません。
 
-[![PDF Pipeline Builderの画面](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/)
+[![PDFの3ページ目と1ページ目を選び、90°回転した結果](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/)
+
+[スマートフォンの画面](assets/screenshot-mobile.png)
 
 ## 主な機能
 
-- 日本語／英語を切り替えると、アイコンの読み上げ名とツールチップも切り替わります。ダイアログとスマートフォンの操作にも対応します。
-
-- 設定パネルの「この処理をスキップ」で、ページ処理を一時的に無効化できます。「この処理を有効にする」で設定と接続を保ったまま戻せます。元に戻す／やり直す、Pipeline JSON、Recipeにも対応します。
-- 編集やPDFの選び直し後に、以前の処理結果が保存可能に戻ったり、遅れて完了した古いファイル読み込みが新しい入力を上書きしたりすることを防ぎます。
-- スキップ中は入力ページをそのまま次へ渡します。必要な接続は維持してください。PDF Input／Output、分岐、結合は対象外です。変更後は再実行し、指定したファイル名で保存します。
-
-- **PDF処理をNode Pipelineとして組み立て** — Input、ページ操作、文書加工、分岐、Merge、Outputを、実行したい順番で接続できます。
-- **最終実行前に途中結果を確認** — Nodeを選ぶと、その時点のPDFを右側でPreviewできます。PDF Outputでは「結果」として表示し、拡大確認もできます。
-- **Recipeで処理手順をすぐ再利用** — Pipelineをブラウザー内Recipeとして保存し、ノードエディタ上部で別PDFを指定して、Canvasへ反映するか、Canvasを変更せず出力Previewまで実行できます。
-- **分岐と再結合** — Splitで`選択 / 残り`へ分岐し、Mergeで2〜6入力を決めた順番で結合できます。
-- **文書仕上げもNode化** — ページ番号、テキストウォーターマーク、プリセットスタンプをPipelineの好きな位置へ追加できます。
-- **PC / スマートフォンで編集** — PCは3カラムの編集画面を維持し、スマートフォンではCanvasを中心に、ノード追加・設定・その他の操作・実行結果をBottom Sheetと下部固定アクションから操作できます。
-- **単一HTML・完全ローカル処理** — `pdf-lib`、PDF.js、Node Editor Coreを内包し、実行時外部通信を行いません。PDF bytesはPipeline JSONやRecipeへ保存しません。
+- ページの抽出、並べ替え、削除、複製、回転、逆順、空白ページの挿入
+- ページを2組に分けて別々に加工し、指定順に結合（2〜6入力）
+- ページ番号、透かし、スタンプの追加
+- 処理ごとのプレビューと一時スキップ。スキップ中も設定と接続は残ります。
+- 同じブラウザーではRecipe、別の端末ではPipeline JSONで手順を再利用
 
 ## すぐに使う
 
-### Webで使う
-
-[デモを開く](https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/)だけで利用できます。インストールやアカウント登録は不要です。
-
-### 単一HTMLで使う
-
-1. リリースZIPをダウンロードするか、このリポジトリをクローンします。
-2. Windowsで `build-standalone.bat` を実行します。PowerShellスクリプトを検査し、必要に応じて固定済み依存パッケージを取得して、単一HTMLを生成します。
-3. ルート直下に生成された `pdf-pipeline-builder.html`（または同一内容の `dist/index.html`）を現在のChromium系ブラウザで開きます。
-4. どちらも単一HTMLとして任意の場所へコピーでき、ネットワーク接続なしでも利用できます。
-
-正式ビルドでは、`pdf-pipeline-builder.html` と `dist/index.html` に同一の単一HTMLを生成します。必要なのはWindows PowerShellと標準の `tar.exe` で、Node.jsは不要です。Node.jsはリポジトリの開発用テスト／高速ローカルビルド補助にのみ使用します。
+[デモ](https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/)を開くか、[単一HTML](pdf-pipeline-builder.html)をGitHubからダウンロードしてブラウザーで開いてください。ダウンロード後はオフラインでも使えます。
 
 ### ページ指定
 
@@ -53,14 +36,16 @@ GitHub Pagesから最初のHTMLを読み込んだ後、選択したPDF、途中�
 
 ## 使い方
 
-高さの低い画面でもダイアログの閉じる操作を表示し、内容を内部でスクロールできます。狭い画面の追加・設定・その他・結果パネルはTab移動と閉じた後のフォーカス復帰に対応します。
+1. **PDF Input** を選び、PDFを開きます。
+2. **ページ選択・並べ替え** で残すページを指定します。たとえば `3,1` なら3ページ目、1ページ目の順です。
+3. 初期設定では **回転** で全ページを90°回転します。回転が不要なら **この処理をスキップ** を選びます。
+4. **PDF Output** でファイル名を確認して **Pipelineを実行** を押します。**結果を見る** で各ページの元ファイルとページ番号を確認し、**PDFを保存** を押します。
 
-1. **PDF Input** Nodeを1つ以上置き、ローカルPDFを選択します。
-2. PaletteからNodeをクリック、またはCanvasへドラッグして追加します。
-3. 処理したい順番でNodeを接続します。分岐が必要な場合はSplit / Mergeを使います。
-4. Nodeを選択すると、右側で設定と途中結果を確認できます。**PDF Output**を選択した場合は最終の「結果」として表示します。
-5. 最後のページ列を**PDF Output**へ接続し、出力ファイル名を設定してPipelineを実行します。生成後にPDFを保存します。
-6. 持ち運び・バックアップ用ならPipeline JSON、同じ処理をこのブラウザーですぐ使い直すならRecipeとして保存します。
+スマホではノードをタップすると設定が開きます。**完了** で閉じて **実行** → **結果を見る** → **PDFを保存** を選びます。手順の追加は **追加**、保存や読み込みは **その他** にあります。
+
+ノード同士は丸から丸へドラッグしてつなぎます。途中に工程を足すなら、接続線を選んで **工程を挿入**。前後が自動でつながり、1回で元に戻せます。入出力・分岐・結合はこれまでどおり個別に置きます。
+
+並べ替え・複製・結合後も、元のページ番号が分かります。追加した空白ページには元ファイルを表示しません。これらの表示は保存するPDFには入りません。読み込みに失敗したら画面の案内を確認してください。選び直しに失敗しただけなら、前のPDFは残ります。
 
 ### Quick Recipe
 
@@ -73,9 +58,9 @@ GitHub Pagesから最初のHTMLを読み込んだ後、選択したPDF、途中�
 
 ### Pipeline JSON
 
-Pipeline JSONはバックアップ、別端末への移動、Git管理などに向いています。Node、Edge、設定、位置、Viewport、出力ファイル名は復元しますが、元PDFは再選択が必要です。
+**Pipeline保存** で手順、配置、出力ファイル名をJSONに書き出します。PDF本体は含まれませんが、元のファイル名やページ数が残るので、共有前に内容を確認してください。
 
-未保存のCanvas変更がある状態でPipeline JSONを開く場合は、アプリ内確認ダイアログを表示します。キャンセルすれば、現在のGraphと選択済みPDFはそのまま保持されます。
+**Pipelineを開く** で読み込んだ後はPDFを選び直します。未保存の編集がある場合は、確認画面でキャンセルすると編集中の手順とファイルが残ります。
 
 ## 処理Node
 
@@ -110,6 +95,10 @@ Pipeline JSONはバックアップ、別端末への移動、Git管理などに�
 4. 成功後、`https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/` で公開されます。
 
 検証ワークフローは、ルート直下に生成した `pdf-pipeline-builder.html` と生成ManifestをBuild Artifactとして保存します。
+
+### GitHub Release
+
+`main` へのマージ後、同じコミットの単一HTML検証とPages配信が成功すると、リリース対象のバージョンにタグとGitHub Releaseを作成します。Pagesが未設定で配信をスキップした場合も、単一HTMLの検証が通れば対象です。新しい版を出すときは `app.config.json` と `package.json` の版番号を揃え、`release-notes/vX.Y.Z.md` を追加します。配布物は通常版・自己展開版のHTML、ZIP、SHA-256です。公開済みの版は上書きしません。同じコミットでジョブを再実行すれば、この処理で作った下書きを引き継げます。
 
 ## 開発とビルド
 

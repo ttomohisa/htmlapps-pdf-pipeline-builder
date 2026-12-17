@@ -10,7 +10,7 @@ const template=fs.readFileSync(path.join(root,'src/index.template.html'),'utf8')
 const core=fs.readFileSync(path.join(root,'src/vendor/node-editor-core.mjs'),'utf8');
 
 test('v0.8.1 keeps desktop Canvas height independent from palette content',()=>{
-  assert.match(template,/\.editor-grid\{display:grid;grid-template-columns:230px minmax\(0,1fr\) 300px;height:640px;min-height:0\}/);
+  assert.match(template,/\.editor-grid\{display:grid;grid-template-columns:230px minmax\(0,1fr\) 300px;height:clamp\(360px,100dvh - 348px,700px\);min-height:0\}/);
   assert.match(template,/\.palette\{[^}]*overflow-y:auto/);
   assert.match(template,/\.inspector\{[^}]*height:100%;max-height:none;overflow:auto/);
   assert.match(template,/\.canvas-panel\{[^}]*height:100%/);
@@ -21,9 +21,9 @@ test('v0.8.1 keeps desktop Canvas height independent from palette content',()=>{
 test('large intermediate Preview renders local PDF bytes on a canvas',()=>{
   assert.match(template,/id="previewDialog"/);
   assert.match(template,/class="preview-expand-button"|preview-expand-button/);
-  assert.match(template,/function openLargePreview\(bytes,page,isResult=false\)/);
+  assert.match(template,/function openLargePreview\(bytes,page,isResult=false,origin=null\)/);
   assert.match(template,/renderPdfBytesToCanvas\(bytes,canvas,\{targetWidth\}\)/);
-  assert.match(template,/expandPreview\.onclick=\(\)=>void openLargePreview\(bytes,offset\+i\+1,node\.type==='pdf-output'\)/);
+  assert.match(template,/expandPreview\.onclick=\(\)=>void openLargePreview\(bytes,offset\+i\+1,node\.type==='pdf-output',origin\)/);
   assert.match(template,/frame-src blob:/);
   assert.match(template,/connect-src 'none'/);
   assertNoNetworkCalls(template);

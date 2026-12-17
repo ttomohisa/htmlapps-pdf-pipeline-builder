@@ -19,7 +19,10 @@ test('standalone artifact has local-only CSP and formal app marker',()=>{
   assert.match(dist,/coreVersion:'1\.0\.0'/);
   assert.match(dist,/consumer:'pdf-pipeline-builder'/);
   assert.match(dist,/appVersion:APP_CONFIG\.version/);
-  assert.equal(dist.match(/class="version-badge">v([^<]+)<\/span>/)?.[1],config.version);
+  assert.equal(JSON.parse(dist.match(/const APP_CONFIG=(.+);/)[1]).version,config.version);
+  assert.match(dist,/id="buildVersion"/);
+  assert.match(dist,/id="footerVersion"/);
+  assert.doesNotMatch(dist.match(/<header\b[\s\S]*?<\/header>/)[0],/versionBadge|version-badge|v\d+\.\d+\.\d+/);
   assert.doesNotMatch(template,/second Consumer|second consumer|validation Consumer|検証Consumer|Node Editor Core検証/);
   assert.doesNotMatch(dist,/__APP_CONFIG_JSON__|__BUILD_MANIFEST_JSON__|__EMBEDDED_ASSET_BUNDLE_JSON__|__NODE_EDITOR_CORE_SOURCE__|__PDF_LIB_SOURCE__/);
   assert.doesNotMatch(dist,/^\s*export\s+default\s+NodeEditorCore/m);

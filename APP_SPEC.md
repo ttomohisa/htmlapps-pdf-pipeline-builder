@@ -1,4 +1,11 @@
-# PDF Pipeline Builder v1.1.5 — Application Specification
+# PDF Pipeline Builder v1.1.6 — Application Specification
+
+## v1.1.6 — Connect steps and trace results
+
+- Selecting a connection exposes Insert step. Only operations with one page input and one page output can be inserted. The original target port, edge data, graph state outside that connection and existing files stay intact. A single history entry changes both ends. Cancel, stale edge and invalid selection leave the graph unchanged.
+- Page references use the accepted input's filename and 1-based page ordinal. Reorder, select, duplicate, split, merge and page decoration preserve that reference. Inserted blanks and unknown references are labeled separately. The result inspector, expanded result and Quick Recipe preview show the references; export and graph/Recipe formats stay unchanged.
+- Direct input and Quick Recipe distinguish wrong type, empty input, known parse failure, protected PDF, read failure, no pages and other open failures. No raw parser details in reader-facing messages; failed replacement keeps the last accepted file.
+- Automatic release is scoped to a verified main push and matching release request. Build receipt, loader and assets verify before publication. Existing tags are never moved. Incomplete owned drafts can resume; foreign drafts and tag conflicts stop publication.
 
 ## v1.1.4 — Responsive dialogs and keyboard focus
 
@@ -302,16 +309,11 @@ PDF-specific page expressions, Split semantics, Merge ordering, page-reference r
 
 ## 10. Mobile
 
-- no page-level horizontal scrolling
-- Palette remains locally horizontally scrollable
-- palette groups remain individually collapsible and open by default
-- palette nodes support both click-to-add and drag-to-position
-- document-processing nodes remain available from the same Palette
-- Inspector remains below Canvas
-- Preview grid switches to three columns at narrow widths and retains navigation
-- file chips wrap safely
-- Canvas toolbar controls retain touch-sized targets
-- floating enlarged mode hides side panels/status bars, gives the Canvas the available viewport, and keeps the desktop MiniMap visible
+- At up to 760 px, keep the action bar reachable without page-level horizontal scrolling. Hide the informational footer, the desktop-only badge and drag instructions. Keep the file picker available.
+- A fresh portrait phone viewport at least 510 px tall stacks the four starter nodes. Other fresh views start in a row. This concerns layout only, not processing, editing or imported positions. Resize a fitted canvas without changing node coordinates or resetting a manually adjusted zoom within a breakpoint.
+- Add opens a scrollable node sheet with collapsible groups. Tapping a node opens Settings with a two-column preview grid. Done returns to the canvas.
+- More has the Pipeline and Recipe actions. Run opens the result sheet; Save PDF is explicit. File chips and long names must not widen the page.
+- On desktop the palette supports click or drag. The floating enlarged editor keeps side panels and MiniMap visible; exit restores the previous view.
 
 ## 11. v0.8.0 non-goals
 
@@ -336,6 +338,6 @@ Not yet included:
 - Each intermediate Preview thumbnail has an expand action that opens the same local Blob PDF in a larger dialog; no external viewer or network request is used.
 - Graph schema, Recipe schema, and Node Editor Core remain unchanged from v0.8.0.
 
-## Smartphone informational footer
+## Header, Help and footer
 
-Hide only `main > footer` at the existing 760 px phone/action-bar breakpoint. Preserve the fixed functional action bar, page bottom clearance, desktop footer, Help content, header version and local-processing badge. No lower build information is added.
+Keep the full product name visible at 320 px and above. No header version or repeated hero heading. Keep the language switch and round question mark in the header. Help ends with an expandable About this app section: app configuration version, MIT license, build manifest time in UTC and bundled license texts. On desktop only, show the version, MIT and GitHub repository link in the footer.

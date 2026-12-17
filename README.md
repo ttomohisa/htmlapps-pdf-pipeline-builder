@@ -6,30 +6,25 @@
 
 [日本語版 README](README.ja.md)
 
-A privacy-focused, single-HTML web app for building reusable PDF-processing workflows as node Pipelines. Connect page operations visually, inspect intermediate results, save frequently used flows as browser-local Recipes, and generate PDFs without uploading selected files to a server.
+Extract, reorder and combine PDF pages. Save the steps as a recipe and reuse them with other files.
 
 ## 🚀 Live demo
 
 ### [Open PDF Pipeline Builder on GitHub Pages](https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/)
 
-GitHub Pages delivers the initial HTML. After it loads, selected PDFs, intermediate previews, Recipe execution, and generated output are processed locally on your device. The PDFs you select are not uploaded by the app.
+Your browser processes the files locally. It does not upload your PDFs.
 
-[![PDF Pipeline Builder screenshot](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/)
+[![Pages 3 and 1 selected and rotated by 90° in the output preview](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/)
+
+[Phone layout (Japanese)](assets/screenshot-mobile.png)
 
 ## Features
 
-- Japanese/English switching also updates icon labels for screen readers and matching tooltips, including dialogs and mobile controls.
-
-- Temporarily skip a single page-processing step from its Inspector, then re-enable it with settings and connections intact. Skipped steps stay skipped in Pipeline JSON and Recipes, and support Undo/Redo.
-- Edits and file replacements invalidate old generated results; late background work cannot replace newer input files or re-enable an obsolete PDF download.
-
-- **Build PDF processing as a visual Pipeline** — Connect Input, page operations, document processing, branching, Merge, and Output nodes in the order you want them to run.
-- **Preview before the final run** — Select a node to inspect the PDF state at that point. PDF Output is shown as the final Result, and previews can be enlarged.
-- **Reuse saved Recipes quickly** — Save a Pipeline as a browser-local Recipe, attach new PDFs above the editor, then either apply it to the Canvas for editing or generate an output preview without replacing the current Canvas.
-- **Branch and combine page streams** — Split a stream into Selected / Rest and Merge 2–6 inputs in a defined order.
-- **Add document finishing steps** — Insert page numbers, text watermarks, and preset text stamps at the exact point where they should affect the Pipeline.
-- **Edit comfortably on desktop and mobile** — Desktop keeps the three-column editor, while mobile centers the Canvas and moves node adding, settings, secondary tools, and results into bottom sheets with a fixed action bar.
-- **Private, single-HTML operation** — `pdf-lib`, PDF.js, and Node Editor Core are embedded, runtime network access is blocked, and source/generated PDF bytes are not stored in Pipeline JSON or Recipes.
+- Select, reorder, delete, duplicate, rotate or reverse pages and insert blank pages.
+- Split pages into two groups, edit each branch and merge two to six inputs in order.
+- Add page numbers, watermarks and stamps.
+- Preview each step. Skip a processing step without losing its settings or connections.
+- Save a Recipe in this browser or export the workflow as Pipeline JSON.
 
 ### Page expressions
 
@@ -37,29 +32,20 @@ Page expressions accept all, odd, even, last, ranges, and comma combinations. 2-
 
 ## Quick start
 
-### Use the web demo
-
-Just [open the demo](https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/). No installation or account is required.
-
-### Use the standalone HTML
-
-1. Download a release package or clone this repository.
-2. On Windows, run `build-standalone.bat`. It verifies the PowerShell scripts, downloads the pinned dependency archive when needed, and generates the standalone files.
-3. Open the generated root-level `pdf-pipeline-builder.html` (or the identical `dist/index.html`) in a current Chromium-based browser.
-4. Copy either standalone HTML file wherever you need it. After it has been generated, the app can run without a network connection.
-
-The release builder writes the same standalone HTML bytes to both `pdf-pipeline-builder.html` and `dist/index.html`. It uses Windows PowerShell and the built-in `tar.exe`; Node.js is not required for the release build. Node.js is used only for the repository's developer-side test / fast local build helpers.
+[Open the demo](https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/) or download the [single HTML file](pdf-pipeline-builder.html) from GitHub and open it in your browser. The downloaded file also works offline.
 
 ## Usage
 
-Dialogs keep their close controls visible in short windows. At narrow widths, Add / Settings / More / Result panels contain Tab navigation and restore focus when closed.
+1. Select **PDF Input** and choose a PDF.
+2. In **Select / Reorder**, enter the pages to keep. For example, `3,1` puts page 3 before page 1.
+3. The starter workflow rotates every page by 90°. To keep their orientation, select **Rotate** and choose **Skip this step**.
+4. Check the filename under **PDF Output**, then choose **Run Pipeline**. **View result** shows the source file and original page number for each page. When you're ready, choose **Save PDF**.
 
-1. Add one or more **PDF Input** nodes and choose local PDF files.
-2. Add processing nodes by clicking the palette or dragging a node onto the Canvas.
-3. Connect nodes in processing order. Use Split / Merge when you need branches.
-4. Select any node to inspect its settings and local intermediate preview. Select **PDF Output** to inspect the final Result.
-5. Connect the final page stream to **PDF Output**, set the output filename, then run the Pipeline and save the generated PDF.
-6. Save the graph as Pipeline JSON when you want a portable backup, or register it as a Recipe when you want to reuse the same processing steps quickly in this browser.
+On a phone, tap a node to open its settings. Tap **Done** to close the panel, then **Run** → **View result** → **Save PDF**. Use **Add** for another step and **More** to save or open workflows.
+
+Drag between the dots to connect two steps. To add a step between connected nodes, select the line and choose **Insert step**. This reconnects both ends, and one **Undo** restores the original connection. Inputs, outputs, splits and merges still go on the canvas separately.
+
+The original page reference stays visible after reordering, repeating or merging pages. Inserted blank pages have no source PDF. None of these labels are added to the exported PDF. If a PDF doesn't open, follow the input's message. A failed replacement keeps the previous file.
 
 ### Quick Recipes
 
@@ -72,9 +58,9 @@ Saved Recipes appear above the node editor and start collapsed.
 
 ### Pipeline JSON
 
-Pipeline JSON is intended for backup, transfer, or version control. Reopening a Pipeline restores nodes, edges, settings, positions, viewport, and output filename, but source PDFs must be selected again.
+**Save Pipeline** exports the steps, layout and output filename. The JSON contains no PDF bytes, but may include source filenames and page counts. Check it before sharing.
 
-Opening Pipeline JSON over unsaved Canvas changes requires an in-app confirmation. Cancelling preserves the current graph and runtime PDF selections.
+Use **Open Pipeline**, then choose the PDFs again. If you have unsaved edits, cancelling the replacement keeps the current graph and files.
 
 ## Processing nodes
 
@@ -111,6 +97,10 @@ The repository includes a workflow that builds the standalone HTML, verifies the
 4. After a successful deployment, the demo is available at `https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/`.
 
 The validation workflow uploads the generated root-level `pdf-pipeline-builder.html` together with the generated manifests as its build artifact.
+
+### GitHub Release
+
+A verified push to `main` can publish a new release after the Pages job succeeds (or is skipped when Pages is not enabled). Use the same version in `app.config.json` and `package.json`, and add a matching `release-notes/vX.Y.Z.md` to request publication. The tag points to that build's exact revision. The release publishes both HTML variants, a ZIP and SHA-256 checksums. Existing published versions are not changed; rerunning the same revision can finish a draft left by this workflow.
 
 ## Development and build layout
 
