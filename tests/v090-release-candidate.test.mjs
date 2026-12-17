@@ -44,10 +44,13 @@ test('v0.9.0 keeps application confirmations in-app and runtime local',()=>{
   assertNoNetworkCalls(source);
 });
 
-test('release keeps Core compatibility and a version badge matching app metadata',()=>{
+test('release keeps Core compatibility and About information linked to app metadata',()=>{
   assert.ok(core.length>1000);
   assert.ok(favicon.length>20);
   assert.match(source,/coreVersion:'1\.0\.0'/);
-  const config=JSON.parse(fs.readFileSync(new URL('../app.config.json',import.meta.url),'utf8'));
-  assert.equal(source.match(/class="version-badge">v([^<]+)<\/span>/)?.[1],config.version);
+  assert.match(source,/id="buildVersion"/);
+  assert.match(source,/id="footerVersion"/);
+  assert.match(source,/\$\('#buildVersion'\)\.textContent\s*=\s*APP_CONFIG\.version/);
+  assert.match(source,/\$\('#footerVersion'\)\.textContent\s*=\s*'v'\s*\+\s*APP_CONFIG\.version/);
+  assert.match(source,/new Date\(BUILD_MANIFEST.generatedAtUtc/);
 });

@@ -10,10 +10,14 @@ const config=JSON.parse(fs.readFileSync(path.join(root,'app.config.json'),'utf8'
 const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
 const deps=JSON.parse(fs.readFileSync(path.join(root,'dependencies.json'),'utf8'));
 
-test('v1.1.0 adds a canvas-first mobile workspace without changing desktop markup',()=>{
-  assert.equal(config.version,'1.1.5');
-  assert.equal(pkg.version,'1.1.5');
-  assert.match(source,/<span id="brandName">PDF Pipeline Builder<\/span><span id="versionBadge" class="version-badge">v1\.1\.5<\/span>/);
+test('the canvas-first workspace uses one product heading and discreet app metadata',()=>{
+  assert.match(config.version,/^\d+\.\d+\.\d+$/);
+  assert.equal(config.version,pkg.version);
+  assert.match(source,/<h1 class="brand-name"><span id="brandName">PDF Pipeline Builder<\/span><\/h1>/);
+  assert.equal((source.match(/<h1\b/g)||[]).length,1);
+  assert.doesNotMatch(source,/versionBadge|version-badge|introTitle/);
+  assert.match(source,/class="build-details"[\s\S]*?class="about-icon"[\s\S]*?id="builtAt"[\s\S]*?class="license-details"/);
+  assert.match(source,/href="https:\/\/github\.com\/ttomohisa\/htmlapps-pdf-pipeline-builder"/);
   assert.match(source,/class="mobile-action-bar"/);
   assert.match(source,/id="mobileAddButton"/);
   assert.match(source,/id="mobileRunButton"/);
@@ -38,9 +42,8 @@ test('v1.1.0 adds a canvas-first mobile workspace without changing desktop marku
   assert.match(source,/@media\(max-width:760px\)/);
   assert.match(source,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(source,/connect-src 'none'/);
-  assert.match(source,/introTitle:'PDF処理をつないで組み立てる'/);
-  assert.doesNotMatch(source,/PDF処理を、つないで組み立てる/);
-  assert.match(source,/PDF処理をノードで組み、途中結果を確認しながら実行できます。/);
+  assert.match(source,/<p data-i18n="introBody">[^<]{1,62}<\/p>/);
+  assert.match(source,/data-i18n="helpPageExpressions"/);
 });
 
 test('mobile sheets remain dismissible and the primary action exposes generated results',()=>{

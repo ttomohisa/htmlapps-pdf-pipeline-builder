@@ -10,7 +10,7 @@ const template=fs.readFileSync(path.join(root,'src/index.template.html'),'utf8')
 const core=fs.readFileSync(path.join(root,'src/vendor/node-editor-core.mjs'),'utf8');
 
 test('v0.8.1 keeps desktop Canvas height independent from palette content',()=>{
-  assert.match(template,/\.editor-grid\{display:grid;grid-template-columns:230px minmax\(0,1fr\) 300px;height:640px;min-height:0\}/);
+  assert.match(template,/\.editor-grid\{display:grid;grid-template-columns:230px minmax\(0,1fr\) 300px;height:clamp\(360px,100dvh - 348px,700px\);min-height:0\}/);
   assert.match(template,/\.palette\{[^}]*overflow-y:auto/);
   assert.match(template,/\.inspector\{[^}]*height:100%;max-height:none;overflow:auto/);
   assert.match(template,/\.canvas-panel\{[^}]*height:100%/);

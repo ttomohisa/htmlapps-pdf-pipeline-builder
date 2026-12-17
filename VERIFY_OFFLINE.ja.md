@@ -1,12 +1,12 @@
-# PDF Pipeline Builder v1.0.0 オフライン確認手順
+# PDF Pipeline Builder オフライン確認手順
 
-v1.0.0正式版として、Pipeline JSONの安全な読込、Quick Recipe、出力Preview、PDF Output結果表示、アプリ内確認ダイアログ、固定Editor高さ、浮かせて拡大、MiniMap、途中結果Preview、文書加工、保存・再利用をまとめて最終確認します。
+Pipeline JSONの安全な読込、Quick Recipe、出力Preview、PDF Output結果表示、アプリ内確認ダイアログ、固定Editor高さ、浮かせて拡大、MiniMap、途中結果Preview、文書加工、保存・再利用をまとめて最終確認します。
 
 ## 1. 起動 / 通信
 
 1. `dist/index.html` を直接開く。
-2. 表示バージョンがv1.0.0であることを確認する。
-3. InfoとEN / JA切替が動くことを確認する。
+2. ヘッダーに版番号がなく、「使い方と注意事項」末尾の「アプリ情報」でバージョン（`app.config.json` と一致）、UTCビルド時刻、MITと同梱ライセンスを確認する。PCではフッターの版番号とGitHubリンクも確認する。
+3. ヘルプ（？）とEN / JA切替が動くことを確認する。
 4. faviconと左上アイコンが `assets/favicon.svg` と一致することを確認する。
 5. CSPに `connect-src 'none'` と `frame-src blob:` が含まれることを確認する。
 6. Previewを含め、実行時に外部HTTP(S)、fetch、XHR、WebSocket、CDN、telemetry、PDFアップロードが発生しないことを確認する。
@@ -84,18 +84,13 @@ Select / Reorder、Delete、Duplicate、Insert Blank Page、Rotate、Reverse、S
 
 ## 9. スマートフォン幅
 
-390px前後で以下を確認する。
+320×568、390×844、横向きの短い画面で確認する。
 
-- ページ全体に横スクロールが発生しない
-- Palette内だけ横スクロールし、グループ開閉UIも画面外へはみ出さない
-- 文書加工Nodeを選択できる
-- Inspectorの各設定が画面外へはみ出さない
-- Previewが3列になり、PDF枠 / ページ番号 / 前後ボタンがはみ出さない
-- Canvasアイコンが44px相当のタップ領域を持つ
-- ファイルチップが安全に折り返す
-- Recipeボタンを含む実行 / 保存ボタンが重ならない
-- Recipeダイアログが画面外へはみ出さず、登録 / 使う / 更新 / 削除のタップ領域が十分にある
-- 長いファイル名で崩れない
+- タイトルが切れず、横スクロールや下部の操作バーとの重なりがない。ヘッダーに版番号がなく、補足用のフッター、ローカル処理のバッジ、ドロップ案内は表示しない。
+- 縦向きの初回表示では4個のノードが縦に並ぶ。横向きで起動した場合も入力から出力までが収まる。
+- 「追加」内でグループを開閉し、文書加工ノードを選択できる。ノードの設定が開き、2列のプレビューと前後ボタンを操作できる。
+- 「その他」からRecipeを登録できる。実行後に「PDFを保存」が見える。長いファイル名でも設定や確認ボタンが切れない。
+- 画面の幅を変えても保存した手順のノード位置が変わらない。
 
 ## 10. 自己展開版
 
@@ -103,7 +98,7 @@ Select / Reorder、Delete、Duplicate、Insert Blank Page、Rotate、Reverse、S
 2. 文書加工Node / Preview / Split / 複数入力Mergeも通常版と同様に動く。
 3. ビルド検査で通常版へbyte-for-byte復元できることを確認する。
 
-### v1.0.0 正式版重点確認
+### 重点確認
 
 1. CanvasへNode追加など未保存変更を加えた後、「Pipelineを開く」で有効なPipeline JSONを選ぶと、置換前にアプリ内確認が表示される。
 2. 上記確認をキャンセルすると、Node / Edge / 選択PDF / Viewport / Undo履歴が変更されない。

@@ -1,12 +1,12 @@
-# PDF Pipeline Builder v1.0.0 Offline Verification
+# PDF Pipeline Builder Offline Verification
 
-This v1.0.0 stable-release checklist covers safe Pipeline JSON replacement, Quick Recipes, local output preview, PDF Output Result wording, in-app confirmations, fixed editor height, floating Canvas, MiniMap, intermediate previews, document processing, persistence, and mobile regression.
+This checklist covers safe Pipeline JSON replacement, Quick Recipes, local output preview, PDF Output Result wording, in-app confirmations, fixed editor height, floating Canvas, MiniMap, intermediate previews, document processing, persistence, and mobile regression.
 
 ## 1. Startup / network
 
 1. Open `dist/index.html` directly.
-2. Confirm visible version is v1.0.0.
-3. Confirm Info and EN / JA switching work.
+2. Check there is no header version. Expand About this app at the end of Help. Verify the version against `app.config.json`, the UTC build time against the embedded manifest, MIT and the bundled license texts. Also check the desktop footer version and GitHub link.
+3. Check the Help (?) and language buttons.
 4. Confirm favicon and top-left icon match `assets/favicon.svg`.
 5. Confirm CSP contains both `connect-src 'none'` and `frame-src blob:`.
 6. Confirm Preview causes no external HTTP(S), fetch, XHR, WebSocket, CDN, telemetry, or PDF upload.
@@ -81,18 +81,13 @@ Run representative pipelines covering Select / Reorder, Delete, Duplicate, Inser
 
 ## 9. Mobile
 
-At about 390px width confirm:
+Check 320×568, 390×844 and a short landscape viewport.
 
-- no page-level horizontal scrolling
-- Palette scrolls locally and its group controls remain usable
-- document-processing nodes remain selectable
-- Inspector fields stay within the viewport
-- Preview switches to three columns without clipping frames/page numbers/navigation
-- Canvas icon controls retain roughly 44px touch targets
-- file chips wrap safely
-- Recipe plus run/save controls do not overlap
-- Recipe dialog stays inside the viewport and Register / Use / Update / Delete remain touchable
-- long filenames do not break layout
+- The full title fits, with no sideways scrolling, footer, desktop-only badge, drop hint or action bar overlap.
+- A fresh portrait session stacks four starter nodes. Fresh landscape views still show both input and output.
+- Collapse groups in Add. Select a document-processing node, check its settings, two-column preview grid and navigation, then tap Done.
+- Register a Recipe from More. Run and save a PDF. Check long names and all dialog controls fit.
+- Resizing the window must not move nodes in an imported workflow.
 
 ## 10. Self-extract
 
@@ -100,7 +95,7 @@ At about 390px width confirm:
 2. Confirm document-processing nodes / Preview / Split / multi-input Merge work there too.
 3. Confirm build verification restores `dist/index.html` byte-for-byte.
 
-### v1.0.0 stable-release focused checks
+### Additional regression checks
 
 1. Make an unsaved graph edit, choose Open Pipeline, and select a valid Pipeline JSON; an in-app confirmation must appear before replacement.
 2. Cancel the confirmation and verify nodes, edges, selected PDF files, viewport, and undo/redo history remain unchanged.
