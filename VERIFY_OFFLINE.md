@@ -20,7 +20,7 @@ This checklist covers safe Pipeline JSON replacement, Quick Recipes, local outpu
 5. Confirm Helper Lines, Grid Snap, MiniMap, and Float & Enlarge are SVG icon buttons.
 6. Confirm active states and translated tooltip / aria-label text.
 7. Confirm the four-corners icon opens an enlarged editor while keeping Palette / Inspector visible, the desktop MiniMap remains visible, and Escape restores the normal layout.
-8. Select an Edge directly, delete it, Undo, and Redo.
+8. Select a connection and cancel Insert step; the graph and files stay unchanged. Insert a unary operation into a Split or Merge connection, check the endpoint ports, undo once and redo. Delete a connection and verify its undo separately.
 
 ## 3. Document-processing nodes
 
@@ -50,7 +50,11 @@ This checklist covers safe Pipeline JSON replacement, Quick Recipes, local outpu
 7. Confirm missing required files/connections produce user-facing guidance instead of raw exceptions.
 8. Confirm old Blob URLs are revoked when Preview changes.
 
+With a reordered and duplicated stream, check **View result** and **PDF Output** show the original filename and page ordinal. In Preview, move between pages from two files and an inserted blank; no source label is added to the PDF. Check the same labels when running a Recipe.
+
 ## 6. PDF execution regression
+
+Try a zero-byte file, text with a PDF suffix, and a password-protected synthetic sample. Each should explain the issue without showing a parser error. A failed replacement must retain the previous PDF. A read failure must not be described as an empty or damaged file.
 
 Run representative pipelines covering Select / Reorder, Delete, Duplicate, Insert Blank Page, Rotate, Reverse, Split, 2–6 input Merge, and all three document-processing nodes. Confirm Preview and final PDF page count/order/rotation/decorations agree and empty-output handling still works.
 

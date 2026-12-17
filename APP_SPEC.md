@@ -1,4 +1,11 @@
-# PDF Pipeline Builder v1.1.5 — Application Specification
+# PDF Pipeline Builder v1.1.6 — Application Specification
+
+## v1.1.6 — Connect steps and trace results
+
+- Selecting a connection exposes Insert step. Only operations with one page input and one page output can be inserted. The original target port, edge data, graph state outside that connection and existing files stay intact. A single history entry changes both ends. Cancel, stale edge and invalid selection leave the graph unchanged.
+- Page references use the accepted input's filename and 1-based page ordinal. Reorder, select, duplicate, split, merge and page decoration preserve that reference. Inserted blanks and unknown references are labeled separately. The result inspector, expanded result and Quick Recipe preview show the references; export and graph/Recipe formats stay unchanged.
+- Direct input and Quick Recipe distinguish wrong type, empty input, known parse failure, protected PDF, read failure, no pages and other open failures. No raw parser details in reader-facing messages; failed replacement keeps the last accepted file.
+- Automatic release is scoped to a verified main push and matching release request. Build receipt, loader and assets verify before publication. Existing tags are never moved. Incomplete owned drafts can resume; foreign drafts and tag conflicts stop publication.
 
 ## v1.1.4 — Responsive dialogs and keyboard focus
 

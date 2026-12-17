@@ -21,9 +21,9 @@ test('v0.8.1 keeps desktop Canvas height independent from palette content',()=>{
 test('large intermediate Preview renders local PDF bytes on a canvas',()=>{
   assert.match(template,/id="previewDialog"/);
   assert.match(template,/class="preview-expand-button"|preview-expand-button/);
-  assert.match(template,/function openLargePreview\(bytes,page,isResult=false\)/);
+  assert.match(template,/function openLargePreview\(bytes,page,isResult=false,origin=null\)/);
   assert.match(template,/renderPdfBytesToCanvas\(bytes,canvas,\{targetWidth\}\)/);
-  assert.match(template,/expandPreview\.onclick=\(\)=>void openLargePreview\(bytes,offset\+i\+1,node\.type==='pdf-output'\)/);
+  assert.match(template,/expandPreview\.onclick=\(\)=>void openLargePreview\(bytes,offset\+i\+1,node\.type==='pdf-output',origin\)/);
   assert.match(template,/frame-src blob:/);
   assert.match(template,/connect-src 'none'/);
   assertNoNetworkCalls(template);

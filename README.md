@@ -39,11 +39,13 @@ Page expressions accept all, odd, even, last, ranges, and comma combinations. 2-
 1. Select **PDF Input** and choose a PDF.
 2. In **Select / Reorder**, enter the pages to keep. For example, `3,1` puts page 3 before page 1.
 3. The starter workflow rotates every page by 90°. To keep their orientation, select **Rotate** and choose **Skip this step**.
-4. Check the filename and result under **PDF Output**. Choose **Run Pipeline**, then **Save PDF**.
+4. Check the filename under **PDF Output**, then choose **Run Pipeline**. **View result** shows the source file and original page number for each page. When you're ready, choose **Save PDF**.
 
-On a phone, tap a node to open its settings. Tap **Done** to close the panel, then **Run** → **Save PDF**. Use **Add** for another step and **More** to save or open workflows.
+On a phone, tap a node to open its settings. Tap **Done** to close the panel, then **Run** → **View result** → **Save PDF**. Use **Add** for another step and **More** to save or open workflows.
 
-To connect two steps, drag from the dot on the right of one node to the dot on the left of the next. Run the workflow again after changing a file or setting.
+Drag between the dots to connect two steps. To add a step between connected nodes, select the line and choose **Insert step**. This reconnects both ends, and one **Undo** restores the original connection. Inputs, outputs, splits and merges still go on the canvas separately.
+
+The original page reference stays visible after reordering, repeating or merging pages. Inserted blank pages have no source PDF. None of these labels are added to the exported PDF. If a PDF doesn't open, follow the input's message. A failed replacement keeps the previous file.
 
 ### Quick Recipes
 
@@ -95,6 +97,10 @@ The repository includes a workflow that builds the standalone HTML, verifies the
 4. After a successful deployment, the demo is available at `https://ttomohisa.github.io/htmlapps-pdf-pipeline-builder/`.
 
 The validation workflow uploads the generated root-level `pdf-pipeline-builder.html` together with the generated manifests as its build artifact.
+
+### GitHub Release
+
+A verified push to `main` can publish a new release after the Pages job succeeds (or is skipped when Pages is not enabled). Use the same version in `app.config.json` and `package.json`, and add a matching `release-notes/vX.Y.Z.md` to request publication. The tag points to that build's exact revision. The release publishes both HTML variants, a ZIP and SHA-256 checksums. Existing published versions are not changed; rerunning the same revision can finish a draft left by this workflow.
 
 ## Development and build layout
 

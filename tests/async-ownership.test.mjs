@@ -29,7 +29,7 @@ function harness({realEvaluator=false,materialize=false}={}){
       undo:()=>{graph=history.undo(graph).graph;graphChanged(graph,[],{source:'history-restore'})},redo:()=>{graph=history.redo(graph).graph;graphChanged(graph,[],{source:'history-restore'})}};
     let graphChanged=()=>invalidateOutput();const inputNodes=()=>graph.nodes.filter(n=>n.type==='pdf-input'),outputNodes=()=>graph.nodes.filter(n=>n.type==='pdf-output');
     let loads=[];const PDFLib={PDFDocument:{load:async bytes=>{loads.push(bytes[0]);if(bytes[0]===255)throw Error('bad PDF');return{getPageCount:()=>bytes[0],getPage:()=>({getRotation:()=>({angle:0})})}}}};
-  `+between('    function updateNodeData(','    function renderNodeTexts(')+'\n'+(line('canSkipStep')||'')+'\n'+(line('toggleStep')||'')+'\n'+between('    async function attachPdfFile(','    function normalizePageCountMetadata(')+between('    async function applyRecipe(','    async function runQuickRecipe(')+`
+  `+between('    function updateNodeData(','    function renderNodeTexts(')+'\n'+(line('canSkipStep')||'')+'\n'+(line('toggleStep')||'')+'\n'+between('    class PdfInputError','    function normalizePageCountMetadata(')+between('    function describePageSource(','    function closePreviewDialog(')+between('    async function applyRecipe(','    async function runQuickRecipe(')+`
     const quickRecipeFiles=new Map();let recipes=[];const readRecipes=()=>recipes;
     const quickRecipeFileMap=id=>quickRecipeFiles.get(id)||new Map();let previewResults=[];
     const openOutputPreview=(...args)=>previewResults.push(args);

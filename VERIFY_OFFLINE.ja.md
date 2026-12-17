@@ -22,6 +22,8 @@ Pipeline JSONの安全な読込、Quick Recipe、出力Preview、PDF Output結�
 7. 四隅アイコンでCanvasを浮かせて拡大し、Palette / Inspectorを残したままCanvasが広がること、MiniMapがデスクトップ幅で表示されること、Escapeでも戻れることを確認する。
 8. Edgeを直接選択・削除し、Undo / Redoを確認する。
 
+9. 接続線を選び「工程を挿入」をキャンセルして、配置と入力PDFが変わらないことを確認する。分岐や結合の接続に工程を挿入し、元の接続先が保たれることと、1回の「元に戻す」とやり直しを確認する。
+
 ## 3. 文書加工Node
 
 1. 1 / 2 / 3と識別できる3ページPDFをPDF Inputへ読み込む。
@@ -50,7 +52,11 @@ Pipeline JSONの安全な読込、Quick Recipe、出力Preview、PDF Output結�
 7. 必要なInput / 接続が不足している場合は、技術的な例外ではなく案内を表示することを確認する。
 8. Preview更新後に古いBlob URLが残り続けないことをDevToolsで確認する。
 
+並べ替えや複製後に「結果を見る」とPDF Outputで、元ファイル名と元のページ番号を確認する。2つの元PDFと空白ページを含むプレビューを前後に移動し、保存したPDFには表示が書き込まれないことを確認する。Recipeの結果も同様に確認する。
+
 ## 6. 実PDF処理回帰
+
+空ファイル、拡張子がPDFの通常のテキスト、パスワードを付けた合成PDFで、それぞれ異なる案内が出ることを確認する。選び直しに失敗しても前のPDFは残る。読み取りそのものに失敗した場合に、空や破損と誤表示しない。
 
 Select / Reorder、Delete、Duplicate、Insert Blank Page、Rotate、Reverse、Split、2〜6入力Merge、3種の文書加工Nodeを含む代表Pipelineを実行し、Previewと最終PDFのページ数・順序・回転・加工内容が一致することを確認する。空出力エラーも維持する。
 

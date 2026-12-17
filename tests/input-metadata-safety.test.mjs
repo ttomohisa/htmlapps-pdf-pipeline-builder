@@ -25,6 +25,7 @@ function renderMetadata(pageCount,{filename='input.pdf',info=null,error=null}={}
     constructor(tag){this.tag=tag;this.children=[];this.style={};this.textContent='';}
     append(...children){this.children.push(...children);}
     addEventListener(){}
+    setAttribute(){}
     set innerHTML(value){htmlWrites.push(value);}
   }
   const context={document:{createElement:tag=>new Element(tag)},
@@ -58,7 +59,7 @@ test('loaded PDF count overrides malicious or stale imported metadata',()=>{
 });
 test('filenames and load-error names containing markup remain literal text',()=>{
   assert.equal(renderMetadata(2,{filename:payload})[0],payload);
-  assert.equal(renderMetadata(2,{error:{name:payload,message:payload}})[0],payload);
+  assert.equal(renderMetadata(2,{error:{name:payload,key:'pdfMalformed'}})[0],payload);
 });
 
 for(const value of [payload,'12',-1,1.5,Number.MAX_SAFE_INTEGER+1,4]){
