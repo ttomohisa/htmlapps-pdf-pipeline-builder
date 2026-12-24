@@ -26,7 +26,7 @@ function harness(language='en'){
 }
 
 const controls={
-  helpButton:['使い方','Help'],
+  helpButton:['使い方と注意事項','How to use & notes'],
   zoomOutButton:['縮小','Zoom out'],zoomInButton:['拡大','Zoom in'],
   mobileZoomOutButton:['縮小','Zoom out'],mobileZoomInButton:['拡大','Zoom in'],
   zoomResetButton:['表示倍率を100%に戻す','Reset zoom to 100%'],
