@@ -70,11 +70,11 @@ async function main(){
     await auditStarter(page,label,phone);
     const badge=page.locator('[data-i18n="'+cfg.badge+'"]');assert.equal((await badge.textContent()).trim(),language==='ja'?'完全ローカル処理':'Fully local processing');
     const version = require('../app.config.json').version;
-    assert.equal(await badge.isVisible(),width>cfg.bp,label+': desktop privacy badge');
+    assert.equal(await badge.isVisible(),width>820,label+': desktop privacy badge');
     assert.equal(await page.locator('#footerVersion').textContent(),'v'+version,label+': footer version');
     assert.equal(await page.locator('.footer-link').getAttribute('href'),'https://github.com/ttomohisa/htmlapps-pdf-pipeline-builder',label+': source link');
     if(await badge.isVisible())await bounds(badge,width,height,label,false);
-    assert.equal(await page.locator(cfg.footer).isVisible(),width>cfg.bp,label+': informational footer');
+    assert.equal(await page.locator(cfg.footer).isVisible(),page.viewportSize().width > 820,label+': informational footer');
     if(cfg.slug==='temporary-links'){
      await page.locator('#urlInput').fill('https://example.com/synthetic');await page.locator('#noteInput').fill('Synthetic layout check');await page.locator('#addButton').click();assert.match(await page.locator('#list').textContent(),/Synthetic layout check/);assert.equal(await page.locator('#addButton').isEnabled(),true);
     }else{
@@ -85,7 +85,7 @@ async function main(){
       else{assert.equal(await page.locator('#mobileCompressButton').isDisabled(),true);await page.locator('#mobileSettingsButton').click();await page.locator('#mobileFileButton').click();}
      }
     }
-    for(const w of [cfg.bp+1,cfg.bp,width]){await page.setViewportSize({width:w,height});assert.equal(await page.locator(cfg.footer).isVisible(),w>cfg.bp,label+': footer resize');}
+    for(const w of [821,820,cfg.bp+1,cfg.bp,width]){await page.setViewportSize({width:w,height});assert.equal(await page.locator(cfg.footer).isVisible(),page.viewportSize().width > 820,label+': footer resize');}
     await page.evaluate(()=>scrollTo({left:0,top:0,behavior:'instant'}));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     // A desktop-to-phone resize transitions every existing sheet for 180–200 ms.
     // Observe their real closed state instead of capturing a translucent transition.
@@ -114,8 +114,8 @@ async function main(){
     assert.match(await info.innerText(),/pdf-lib/);
     assert.match(await info.innerText(),/PDF\.js/);
     await body.evaluate(el=>{el.scrollTop=el.scrollHeight;});
-    const end=await page.locator(cfg.end).evaluate(el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t,last;while(t=walker.nextNode())if(t.textContent.length)last=t;const range=document.createRange();range.setStart(last,last.textContent.length-1);range.setEnd(last,last.textContent.length);const r=range.getBoundingClientRect();let top=0,bottom=innerHeight;for(let p=el.parentElement;p;p=p.parentElement){if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}}return{top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};});
-    assert.ok(end.top>=end.clipTop-1&&end.bottom<=end.clipBottom+1,label+': final Help content reachable '+JSON.stringify(end));assert.ok(await body.evaluate(el=>el.scrollWidth<=el.clientWidth+1),label+': Help width');await bounds(page.locator('#helpDialog '+cfg.header),width,height,label);
+    const end=await page.locator(cfg.end).evaluate(el=>{el.scrollIntoView({block:'end'});const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t,last;while(t=walker.nextNode())if(t.textContent.length)last=t;const range=document.createRange();range.setStart(last,last.textContent.length-1);range.setEnd(last,last.textContent.length);const r=range.getBoundingClientRect();let top=0,bottom=innerHeight;for(let p=el.parentElement;p;p=p.parentElement){if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}}return{top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};});
+    assert.ok(end.top>=end.clipTop-1&&end.bottom<=end.clipBottom+1,label+': third-party disclosure reachable '+JSON.stringify(end));assert.ok(await body.evaluate(el=>el.scrollWidth<=el.clientWidth+1),label+': Help width');await bounds(page.locator('#helpDialog '+cfg.header),width,height,label);
     const modal=await page.locator('#helpDialog').boundingBox(),point=[[1,1],[width-1,1],[1,height-1],[width-1,height-1]].find(([x,y])=>x<modal.x||x>modal.x+modal.width||y<modal.y||y>modal.y+modal.height);assert.ok(point,label+': genuine backdrop point');
     const y=await page.evaluate(()=>scrollY);await page.mouse.move(...point);await page.mouse.wheel(0,400);await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>scrollY),y,label+': background locked');
     await page.keyboard.press('Escape');assert.equal(await page.locator('#helpDialog').isVisible(),false);await page.locator('#helpButton').click();

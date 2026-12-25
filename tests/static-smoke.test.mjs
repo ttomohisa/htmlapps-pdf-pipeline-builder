@@ -51,7 +51,8 @@ test('application source does not initiate runtime network APIs',()=>{
 
 test('all classic inline scripts parse',()=>{
   const scripts=[...dist.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m=>m[1]);
-  assert.equal(scripts.length,2);
+  assert.equal(scripts.length,3);
+  assert.match(dist, /<script data-bk-info-actions>/);
   for(const [i,source] of scripts.entries()) assert.doesNotThrow(()=>new vm.Script(source,{filename:`inline-${i}.js`}));
 });
 

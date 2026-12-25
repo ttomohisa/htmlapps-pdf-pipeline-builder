@@ -41,6 +41,9 @@
 
 ## Unreleased
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 - Add localized Inspector skip/enable controls and visible skipped status for the nine unary page-processing nodes. Reuse Core disabled/history/persistence and pass-through behavior; retain settings, required connections, and existing schemas.
 - Fix late Run completions restoring stale downloads and older PDF loads overwriting newer bytes/metadata. Guard progress, errors, cleanup, graph/file replacement, detach, deletion, and isolated Recipe output with request ownership; preserve the accepted file when replacement fails.
 - Prevent obsolete output previews from reopening or clearing newer previews, and release their PDF.js loading tasks.
