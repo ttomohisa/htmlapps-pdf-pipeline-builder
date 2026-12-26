@@ -1,4 +1,4 @@
-# PDF Pipeline Builder v1.1.6 — Application Specification
+# PDF Pipeline Builder v1.1.7 — Application Specification
 
 ## v1.1.6 — Connect steps and trace results
 
@@ -349,3 +349,7 @@ Keep the full product name visible at 320 px and above. No header version or rep
 - Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
+
+## v1.1.7 — Interaction requirements
+
+Merge inputs A–F have separate labelled targets. Connection buttons expose their pressed state, and editor announcements follow the selected language.
