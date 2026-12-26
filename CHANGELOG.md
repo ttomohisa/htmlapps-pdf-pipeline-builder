@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.7 - 2026-12-26
+
+- Merge inputs A–F have separate labelled targets. Connection buttons expose their pressed state, and editor announcements follow the selected language.
+
 ## 1.1.6
 
 - Insert a compatible page operation into a selected connection. Keep both endpoint ports and restore the original connection with one Undo.

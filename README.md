@@ -188,3 +188,9 @@ Licensed under the [MIT License](LICENSE).
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
+
+## v1.1.7
+
+Merge inputs A–F have separate labelled targets. Connection buttons expose their pressed state, and editor announcements follow the selected language.
+
+After building, run `node scripts/verify-ux.cjs` with Playwright available to check desktop and phone widths.
