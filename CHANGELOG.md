@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.9 - 2026-12-28
+
+- Stack the starter graph and three-file sample when the side panels leave a narrow canvas. Connection handles are farther apart. Imported pipelines retain their positions. When the side panels leave little room, the minimap starts closed. You can show it with the toolbar button.
+
 ## 1.1.8 - 2026-12-27
 
 - Reopen unfinished steps from JSON and recipes. The three-file example uses a taller layout on portrait phones. Larger targets make connections easier to select. Imported layouts stay unchanged. Nodes and settings panels are named for assistive technology.

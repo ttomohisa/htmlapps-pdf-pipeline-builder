@@ -299,6 +299,8 @@
     @media(max-width:820px){.local-badge,.local-processing-badge,.app-overview .privacy-chip,#localBadge,[data-i18n=localBadge]{display:none!important}}
     .nec-node[aria-current="true"]{border-color:var(--nec-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--nec-accent) 18%,transparent),0 8px 24px rgba(25,28,24,.11)}
     #canvas .nec-port[data-slot]::before{content:attr(data-slot);position:absolute;right:calc(50% + 11px);padding:1px 4px;border-radius:4px;background:var(--nec-surface);color:var(--accent);font:bold 14px/1.2 system-ui;pointer-events:none}
+    /* The desktop toolbar also appears on touch tablets. Respect its minimap toggle. */
+    @media (min-width:761px){#canvas .nec-minimap:not([hidden]){display:block}}
     #canvas .nec-port{width:max(var(--port-min,0px),var(--port-side,36px));height:max(var(--port-min,0px),var(--port-side,36px))}
     #canvas .nec-port-input{left:calc(max(var(--port-min,0px),var(--port-side,36px)) / -2)}
     #canvas .nec-port-output{right:calc(max(var(--port-min,0px),var(--port-side,36px)) / -2)}
@@ -980,7 +982,7 @@ SOFTWARE.</pre>
     const translator=new Core.Translator({locale:language,fallbackLocale:'en',messages:{ja:{nodeInput:'PDF Input',nodeSelect:'ページ選択・並べ替え',nodeDeletePages:'ページ削除',nodeDuplicatePages:'ページ複製',nodeBlankPage:'空白ページ挿入',nodeRotate:'回転',nodeReverse:'逆順',nodeSplit:'分岐',nodeMerge:'結合',nodePageNumbers:'ページ番号',nodeWatermark:'ウォーターマーク',nodeStamp:'スタンプ',nodeOutput:'PDF Output'},en:{nodeInput:'PDF Input',nodeSelect:'Select / Reorder',nodeDeletePages:'Delete Pages',nodeDuplicatePages:'Duplicate Pages',nodeBlankPage:'Insert Blank Page',nodeRotate:'Rotate',nodeReverse:'Reverse',nodeSplit:'Split',nodeMerge:'Merge',nodePageNumbers:'Page Numbers',nodeWatermark:'Watermark',nodeStamp:'Stamp',nodeOutput:'PDF Output'}}});
     const runtimeStore=new Core.RuntimeStatusStore();
 
-    // Lay out only the starter graph vertically on portrait phones. Loaded steps keep their positions.
+    // Only new starter and sample graphs can be stacked. Preserve loaded node positions.
     function linearGraph(stack=false){const at=i=>stack?{x:150,y:60+i*121}:{x:70+i*260,y:180};return Core.createGraph({appId:'pdf-pipeline-builder',appSchemaVersion:1,nodes:[registry.create('pdf-input',{id:'input-1',position:at(0)}),registry.create('select-pages',{id:'select-1',position:at(1)}),registry.create('rotate-pages',{id:'rotate-1',position:at(2)}),registry.create('pdf-output',{id:'output-1',position:at(3)})],edges:[Core.createEdge({id:'edge-1',source:{nodeId:'input-1',portId:'pages'},target:{nodeId:'select-1',portId:'in'}}),Core.createEdge({id:'edge-2',source:{nodeId:'select-1',portId:'out'},target:{nodeId:'rotate-1',portId:'in'}}),Core.createEdge({id:'edge-3',source:{nodeId:'rotate-1',portId:'out'},target:{nodeId:'output-1',portId:'in'}})]})}
     function mergeGraph(portrait=false){
       // A portrait canvas has room below the inputs. Keep connection handles apart
@@ -988,6 +990,17 @@ SOFTWARE.</pre>
       const at=(x,y,px,py)=>portrait?{x:px,y:py}:{x,y};
       return Core.createGraph({appId:'pdf-pipeline-builder',appSchemaVersion:1,nodes:[registry.create('pdf-input',{id:'input-a',position:at(60,65,60,60)}),registry.create('pdf-input',{id:'input-b',position:at(60,255,60,300)}),registry.create('pdf-input',{id:'input-c',position:at(60,445,60,540)}),registry.create('select-pages',{id:'select-a',position:at(310,65,60,180)}),registry.create('rotate-pages',{id:'rotate-b',position:at(310,255,60,420),data:{degrees:90}}),registry.create('reverse-pages',{id:'reverse-c',position:at(310,445,60,660)}),registry.create('merge-pages',{id:'merge-1',position:at(600,250,342,330),data:{inputCount:3}}),registry.create('pdf-output',{id:'output-1',position:at(890,250,342,610)})],edges:[Core.createEdge({id:'edge-a1',source:{nodeId:'input-a',portId:'pages'},target:{nodeId:'select-a',portId:'in'}}),Core.createEdge({id:'edge-a2',source:{nodeId:'select-a',portId:'out'},target:{nodeId:'merge-1',portId:'a'}}),Core.createEdge({id:'edge-b1',source:{nodeId:'input-b',portId:'pages'},target:{nodeId:'rotate-b',portId:'in'}}),Core.createEdge({id:'edge-b2',source:{nodeId:'rotate-b',portId:'out'},target:{nodeId:'merge-1',portId:'b'}}),Core.createEdge({id:'edge-c1',source:{nodeId:'input-c',portId:'pages'},target:{nodeId:'reverse-c',portId:'in'}}),Core.createEdge({id:'edge-c2',source:{nodeId:'reverse-c',portId:'out'},target:{nodeId:'merge-1',portId:'c'}}),Core.createEdge({id:'edge-out',source:{nodeId:'merge-1',portId:'out'},target:{nodeId:'output-1',portId:'in'}})]})}
 
+    function mergeFitOptions(element){
+      if(isMobileLayout())return {padding:26};
+      if(!stackNarrowCanvas(element))return {};
+      // Reserve space for the status at the bottom while keeping 200px for the graph.
+      return {padding:Math.max(24,Math.min(44,(element.clientWidth-200)/2))};
+    }
+    function stackNarrowCanvas(element){
+      // Side panels on a tablet can leave less room than a phone in portrait.
+      const {clientWidth:width,clientHeight:height}=element;
+      return width>0 && width<560 && height>=360;
+    }
     function nodeTitle(node){return translator.t(registry.get(node.type)?.titleKey||node.type)}
     function mergeInputCount(node){return Math.min(6,Math.max(2,Math.trunc(Number(node?.data?.inputCount??2)||2)))}
     function mergeInputPortIds(node){return ['a','b','c','d','e','f'].slice(0,mergeInputCount(node))}
@@ -1310,7 +1323,7 @@ SOFTWARE.</pre>
         'inspector-close':'ノードの設定を閉じました。'
       }[type];
     }
-    canvas=new AppNodeCanvas({getAccessibilityMessage:canvasMessage,element:$('#canvas'),graph:linearGraph(isMobileLayout() && window.innerHeight>=510 && window.innerHeight>window.innerWidth),registry,translator,runtimeStatusStore:runtimeStore,theme:{accent:'#16624F','accent-soft':'#e1f0ea'},miniMap:{visible:true},connectionPolicy:{replaceExisting:true},getNodeTitle:node=>nodeTitle(node),getPortLabel:(node,port)=>portLabel(node,port),renderNode,getNodeToolbarActions:({node})=>[{id:'duplicate',label:t('duplicate')},{id:'delete',label:t('delete'),danger:true}],onNodeToolbarAction:(action,{node})=>{if(action==='duplicate')canvas.duplicateSelection();if(action==='delete'){fileStore.delete(node.id);canvas.deleteSelection()}invalidateOutput();renderInspector()},onSelectionChange:()=>{renderInspector();syncToolbar()},onEdgeSelectionChange:()=>{renderInspector();syncToolbar()},onInspectorChange:()=>renderInspector(),onViewportChange:()=>syncToolbar(),onHistoryChange:()=>syncToolbar(),onValidationChange:()=>syncToolbar(),onChange:(_graph,change,metadata)=>{const changes=Array.isArray(change)?change:[change],affectsPreview=!changes.length||changes.some(item=>item?.type!=='node.position'&&item?.type!=='graph.viewport');if(affectsPreview){pruneRuntimeFiles();invalidateOutput();if(metadata?.source!=='inspector')renderInspector()}syncToolbar()},onConnectionResult:result=>{if(!result.valid)showToast(result.code,true)}});
+    canvas=new AppNodeCanvas({getAccessibilityMessage:canvasMessage,element:$('#canvas'),graph:linearGraph((isMobileLayout() && window.innerHeight>=510 && window.innerHeight>window.innerWidth) || stackNarrowCanvas($('#canvas'))),registry,translator,runtimeStatusStore:runtimeStore,theme:{accent:'#16624F','accent-soft':'#e1f0ea'},miniMap:{visible:isMobileLayout() || !stackNarrowCanvas($('#canvas'))},connectionPolicy:{replaceExisting:true},getNodeTitle:node=>nodeTitle(node),getPortLabel:(node,port)=>portLabel(node,port),renderNode,getNodeToolbarActions:({node})=>[{id:'duplicate',label:t('duplicate')},{id:'delete',label:t('delete'),danger:true}],onNodeToolbarAction:(action,{node})=>{if(action==='duplicate')canvas.duplicateSelection();if(action==='delete'){fileStore.delete(node.id);canvas.deleteSelection()}invalidateOutput();renderInspector()},onSelectionChange:()=>{renderInspector();syncToolbar()},onEdgeSelectionChange:()=>{renderInspector();syncToolbar()},onInspectorChange:()=>renderInspector(),onViewportChange:()=>syncToolbar(),onHistoryChange:()=>syncToolbar(),onValidationChange:()=>syncToolbar(),onChange:(_graph,change,metadata)=>{const changes=Array.isArray(change)?change:[change],affectsPreview=!changes.length||changes.some(item=>item?.type!=='node.position'&&item?.type!=='graph.viewport');if(affectsPreview){pruneRuntimeFiles();invalidateOutput();if(metadata?.source!=='inspector')renderInspector()}syncToolbar()},onConnectionResult:result=>{if(!result.valid)showToast(result.code,true)}});
     canvas.markSaved();
 
     function addNode(type,flowPosition=null,source='palette'){const rect=$('#canvas').getBoundingClientRect();const point=flowPosition||canvas.screenToFlowPosition({x:rect.left+rect.width/2,y:rect.top+rect.height/2});const node=registry.create(type,{position:{x:point.x-90+(flowPosition?0:Math.random()*24),y:point.y-42+(flowPosition?0:Math.random()*24)}});canvas.dispatch({type:'node.add',node},{source});canvas.selectNode(node.id);canvas.openInspector(node.id);showToast(t('added'));invalidateOutput();if(isMobileLayout())openMobileSheet('inspector')}
@@ -1361,7 +1374,7 @@ SOFTWARE.</pre>
       }
       if(e.key==='Escape'&&document.body.classList.contains('canvas-expanded'))setExpanded(false);
     });
-    $('#mergePresetButton').onclick=async()=>{const replacement=++graphReplacementRequestId;if(!await AppConfirm.ask(t('confirmPreset'),{confirmKey:'confirmReplace'}))return;if(replacement!==graphReplacementRequestId)return;clearRuntimeFiles();canvas.setGraph(mergeGraph(isMobileLayout() && window.innerHeight>window.innerWidth),{preserveSelection:false,resetHistory:true,markSaved:false});canvas.fitView(isMobileLayout()?{padding:26}:{});invalidateOutput();renderInspector();showToast(t('presetLoaded'))};
+    $('#mergePresetButton').onclick=async()=>{const replacement=++graphReplacementRequestId;if(!await AppConfirm.ask(t('confirmPreset'),{confirmKey:'confirmReplace'}))return;if(replacement!==graphReplacementRequestId)return;clearRuntimeFiles();canvas.setGraph(mergeGraph((isMobileLayout() && window.innerHeight>window.innerWidth) || stackNarrowCanvas($('#canvas'))),{preserveSelection:false,resetHistory:true,markSaved:false});canvas.fitView(mergeFitOptions($('#canvas')));invalidateOutput();renderInspector();showToast(t('presetLoaded'))};
     $('#languageButton').onclick=()=>{language=language==='ja'?'en':'ja';translator.setLocale(language);applyLanguage()};$('#helpButton').onclick=()=>{
       const dialog=$('#helpDialog');
       dialog.showModal();
