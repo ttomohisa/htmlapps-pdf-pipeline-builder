@@ -110,3 +110,7 @@ Keep source in one HTML while it remains understandable. When an app grows subst
 - No runtime external resource.
 - Clear state ownership.
 - A build that fails on missing input.
+
+## v1.1.9
+
+The preset layout reads the canvas dimensions before creating new nodes. This accounts for tablet side panels without reflowing saved documents or modifying the shared editor. On narrow desktop canvases the minimap defaults to hidden. This is only the initial state and does not reset the user toggle when changing graphs.

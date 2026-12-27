@@ -20,7 +20,7 @@ function setup() {
       + between('    const INSERTABLE_STEPS=', '    function renderEdgeInspector(')+'\n'
       + between('    class PdfInputError', '    async function attachPdfFile(')+'\n'
       + between('    function parsePageOrder(', '    function visualPageSize(')+'\n'
-      + between('    // Lay out only the starter graph vertically','    function nodeTitle(')+'\n'
+      + between('    function linearGraph(','    function nodeTitle(')+'\n'
       + source.split('\n').find(l=>l.startsWith('    function mergeInputCount('))+'\n'
       + source.split('\n').find(l=>l.startsWith('    function mergeInputPortIds('))+'\n'
       + between('    function describePageSource(', '    function appendPageSource('));
@@ -158,4 +158,21 @@ test('source names remain literal and full names are available in the expanded p
   const result=plain(run(`(()=>{`+render+`;const el={};appendPageSource(el,{kind:'source',name:`+JSON.stringify(filename)+`,page:2});return [el.textContent,el.title,el.hidden]})()`));
   assert.ok(result[0].includes(filename));
   assert.equal(result[1],result[0]);assert.equal(result[2],false);
+});
+
+test('the starter and merge layouts account for the actual space between the side panels', () => {
+  const stack=vm.runInNewContext('('+between('function stackNarrowCanvas(', '\n    function nodeTitle(').trim()+')');
+  assert.equal(stack({clientWidth:278,clientHeight:620}),true);
+  assert.equal(stack({clientWidth:461,clientHeight:600}),true);
+  assert.equal(stack({clientWidth:462,clientHeight:452}),true);
+  assert.equal(stack({clientWidth:470,clientHeight:360}),true);
+  assert.equal(stack({clientWidth:568,clientHeight:600}),false);
+  assert.equal(stack({clientWidth:778,clientHeight:600}),false);
+  assert.equal(stack({clientWidth:340,clientHeight:190}),false);
+  assert.equal(stack({clientWidth:0,clientHeight:0}),false);
+});
+
+test('the desktop minimap toggle is effective on touch tablets', () => {
+  assert.ok(source.includes('@media (min-width:761px){#canvas .nec-minimap:not([hidden]){display:block}}'));
+  assert.ok(source.includes("miniMap:{visible:isMobileLayout() || !stackNarrowCanvas($('#canvas'))}"));
 });

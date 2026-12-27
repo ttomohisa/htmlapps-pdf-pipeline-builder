@@ -1,4 +1,4 @@
-# PDF Pipeline Builder v1.1.8 — Application Specification
+# PDF Pipeline Builder v1.1.9 — Application Specification
 
 ## v1.1.6 — Connect steps and trace results
 
@@ -357,3 +357,7 @@ Merge inputs A–F have separate labelled targets. Connection buttons expose the
 ## v1.1.8 — Interaction requirements
 
 Reopen unfinished steps from JSON and recipes. The three-file example uses a taller layout on portrait phones. Larger targets make connections easier to select. Imported layouts stay unchanged. Nodes and settings panels are named for assistive technology.
+
+## v1.1.9 — Interaction requirements
+
+Stack the starter graph and three-file sample when the side panels leave a narrow canvas. Connection handles are farther apart. Imported pipelines retain their positions. When the side panels leave little room, the minimap starts closed. You can show it with the toolbar button.
