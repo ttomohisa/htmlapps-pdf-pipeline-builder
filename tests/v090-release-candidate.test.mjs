@@ -16,7 +16,8 @@ function loadHandler(){
 
 test('v0.9.0 release candidate confirms destructive Pipeline JSON replacement',()=>{
   const handler=loadHandler();
-  assert.match(handler,/Core\.deserializeGraph\(await file\.text\(\),\{registry\}\)/);
+  assert.match(handler,/readEditablePipeline\(await file\.text\(\)\)/);
+  assert.match(source,/registry\.migrateGraph\(Core\.deserializeGraph\(serialized\)\)/);
   assert.match(handler,/graph\.app\.id!==['"]pdf-pipeline-builder['"]/);
   assert.match(handler,/canvas\.isDirty\(\)&&!await AppConfirm\.ask\(t\(['"]confirmGraphLoad['"]\),\{confirmKey:['"]confirmReplace['"]\}\)/);
   const confirmIndex=handler.indexOf("AppConfirm.ask(t('confirmGraphLoad')");

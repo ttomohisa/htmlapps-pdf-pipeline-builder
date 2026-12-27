@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.8 - 2026-12-27
+
+- Reopen unfinished steps from JSON and recipes. The three-file example uses a taller layout on portrait phones. Larger targets make connections easier to select. Imported layouts stay unchanged. Nodes and settings panels are named for assistive technology.
+
 ## 1.1.7 - 2026-12-26
 
 - Merge inputs A–F have separate labelled targets. Connection buttons expose their pressed state, and editor announcements follow the selected language.

@@ -1,4 +1,4 @@
-# PDF Pipeline Builder v1.1.7 — Application Specification
+# PDF Pipeline Builder v1.1.8 — Application Specification
 
 ## v1.1.6 — Connect steps and trace results
 
@@ -353,3 +353,7 @@ Keep the full product name visible at 320 px and above. No header version or rep
 ## v1.1.7 — Interaction requirements
 
 Merge inputs A–F have separate labelled targets. Connection buttons expose their pressed state, and editor announcements follow the selected language.
+
+## v1.1.8 — Interaction requirements
+
+Reopen unfinished steps from JSON and recipes. The three-file example uses a taller layout on portrait phones. Larger targets make connections easier to select. Imported layouts stay unchanged. Nodes and settings panels are named for assistive technology.
