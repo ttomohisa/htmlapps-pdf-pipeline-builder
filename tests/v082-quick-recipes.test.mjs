@@ -20,7 +20,8 @@ test('v0.8.2 quick Recipe cards start collapsed and can be expanded independentl
 
 test('v0.8.2 quick Recipe executes in isolation instead of replacing the Canvas graph',()=>{
   assert.match(template,/async function runQuickRecipe\(/);
-  assert.match(template,/Core\.deserializeGraph\(JSON\.stringify\(recipe\.graph\),\{registry\}\)/);
+  assert.match(template,/readEditablePipeline\(JSON\.stringify\(recipe\.graph\)\)/);
+  assert.match(template,/Core\.validateGraph\(graph,\{registry\}\)/);
   assert.match(template,/evaluateGraph\(graph,files/);
   assert.match(template,/openOutputPreview\(result\.bytes,result\.filename,result\.pageCount,button,outputPageSources\)/);
   const start=template.indexOf('async function runQuickRecipe(');

@@ -51,7 +51,13 @@ for(const locale of ['en','ja']){
       assert.equal(button.getAttribute('aria-label'),locale==='ja'?'閉じる':'Close');
       assert.equal(button.title,locale==='ja'?'閉じる':'Close');
     }
-    for(const group of app.elements.filter(el=>el.attrs.role==='group'))assert.equal(group.getAttribute('aria-label'),locale==='ja'?'表示倍率':'Zoom');
+    const groups=app.elements.filter(el=>el.attrs.role==='group');
+    const zoom=groups.filter(el=>el.attrs['data-i18n-aria-label']==='zoomControls');
+    assert.equal(zoom.length,2);
+    for(const group of zoom)assert.equal(group.getAttribute('aria-label'),locale==='ja'?'表示倍率':'Zoom');
+    const panels=groups.filter(el=>el.attrs['aria-labelledby']);
+    assert.deepEqual(panels.map(el=>el.attrs['aria-labelledby']).sort(),['inspectorHeading','paletteHeading']);
+    for(const group of panels)assert.ok(app.query('#'+group.attrs['aria-labelledby']));
   });
 }
 test('repeated JA/EN switches refresh hidden and visible labels without changing icon markup',()=>{

@@ -194,3 +194,9 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 Merge inputs A–F have separate labelled targets. Connection buttons expose their pressed state, and editor announcements follow the selected language.
 
 After building, run `node scripts/verify-ux.cjs` with Playwright available to check desktop and phone widths.
+
+## v1.1.8
+
+Reopen unfinished steps from JSON and recipes. The three-file example uses a taller layout on portrait phones. Larger targets make connections easier to select. Imported layouts stay unchanged. Nodes and settings panels are named for assistive technology.
+
+After building, run `node scripts/verify-ux.cjs` with Playwright available to check desktop and phone widths.

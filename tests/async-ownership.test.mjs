@@ -6,7 +6,9 @@ const core=fs.readFileSync(new URL('../src/vendor/node-editor-core.mjs',import.m
 
 const source=fs.readFileSync(process.env.PDF_PIPELINE_TEST_HTML||new URL('../src/index.template.html',import.meta.url),'utf8');
 const between=(a,b)=>{const start=source.indexOf(a),end=source.indexOf(b,start);assert.ok(start>=0&&end>start,`${a} / ${b}`);return source.slice(start,end)};
-const line=name=>source.split('\n').find(l=>l.startsWith(`    function ${name}(`));
+const line=name=>name==='mergeGraph'
+  ?between('    function mergeGraph(', '    function nodeTitle(')
+  :source.split('\n').find(l=>l.startsWith(`    function ${name}(`));
 function harness({realEvaluator=false,materialize=false}={}){
   const context=vm.createContext({Uint8Array,Blob,setTimeout,clearTimeout,console:{error(){}},queueMicrotask});
   vm.runInContext(core+`;const Core=NodeEditorCore;
