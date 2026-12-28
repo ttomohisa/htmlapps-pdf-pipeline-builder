@@ -114,3 +114,7 @@ Keep source in one HTML while it remains understandable. When an app grows subst
 ## v1.1.9
 
 The preset layout reads the canvas dimensions before creating new nodes. This accounts for tablet side panels without reflowing saved documents or modifying the shared editor. On narrow desktop canvases the minimap defaults to hidden. This is only the initial state and does not reset the user toggle when changing graphs.
+
+## v1.1.10
+
+The app uses the existing NodeCanvas pending-connection callback to focus the pressed port on a touch start or a change of endpoint. It leaves keyboard focus alone on cancellation, completion and drag gestures. The shared editor and saved graph format stay unchanged.

@@ -1,4 +1,4 @@
-# PDF Pipeline Builder v1.1.9 — Application Specification
+# PDF Pipeline Builder v1.1.10 — Application Specification
 
 ## v1.1.6 — Connect steps and trace results
 
@@ -361,3 +361,7 @@ Reopen unfinished steps from JSON and recipes. The three-file example uses a tal
 ## v1.1.9 — Interaction requirements
 
 Stack the starter graph and three-file sample when the side panels leave a narrow canvas. Connection handles are farther apart. Imported pipelines retain their positions. When the side panels leave little room, the minimap starts closed. You can show it with the toolbar button.
+
+## v1.1.10 — Interaction requirements
+
+When a touch gesture starts a pending connection, focus its active port without scrolling. Escape cancels it immediately. Preserve keyboard activation, dragging, repeated taps, viewport position and saved graph data. Verify at 320, 390 and 768 CSS pixels.
