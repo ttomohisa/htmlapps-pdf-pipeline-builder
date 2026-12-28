@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.10 - 2026-12-28
+
+- Tap a connector to focus it and start a connection. To cancel, tap the same connector again or press Esc.
+
 ## 1.1.9 - 2026-12-28
 
 - Stack the starter graph and three-file sample when the side panels leave a narrow canvas. Connection handles are farther apart. Imported pipelines retain their positions. When the side panels leave little room, the minimap starts closed. You can show it with the toolbar button.
