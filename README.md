@@ -43,7 +43,12 @@ Page expressions accept all, odd, even, last, ranges, and comma combinations. 2-
 
 On a phone, tap a node to open its settings. Tap **Done** to close the panel, then **Run** → **View result** → **Save PDF**. Use **Add** for another step and **More** to save or open workflows.
 
-Drag between the dots to connect two steps. To add a step between connected nodes, select the line and choose **Insert step**. This reconnects both ends, and one **Undo** restores the original connection. Inputs, outputs, splits and merges still go on the canvas separately.
+### Edit a workflow
+
+- **Connect steps.** Tap the dot on the right of one node, then the dot on the left of the next. You can also drag between the dots. To cancel, tap the first dot again or press Esc.
+- **Insert a step.** Select a connection and choose **Insert step**. Pick an operation and press **Insert**. Both ends reconnect automatically. One **Undo** restores the original connection. Add inputs, outputs, splits and merges separately.
+- **Reuse a PDF.** Select a loaded **PDF Input** and choose **Duplicate**. You can change either file independently. If you delete an input, **Undo** restores the node and its PDF while the edit remains in history.
+- **Save a draft.** You can reopen unfinished connections from Pipeline JSON or a Recipe. Choose the PDFs again when you reopen the workflow. Before running a Split, connect at least one output, **Selected** or **Rest**, to the next step.
 
 The original page reference stays visible after reordering, repeating or merging pages. Inserted blank pages have no source PDF. None of these labels are added to the exported PDF. If a PDF doesn't open, follow the input's message. A failed replacement keeps the previous file.
 

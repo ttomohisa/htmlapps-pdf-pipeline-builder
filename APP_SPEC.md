@@ -1,5 +1,13 @@
 # PDF Pipeline Builder v1.1.10 — Application Specification
 
+## Editing unfinished pipelines
+
+- Open saved Pipeline JSON and Recipes for editing when required ports are unconnected, including a Split with neither output connected. Reject other validation failures before replacing the canvas. Run and Quick Recipe execution still require at least one connected Split output.
+- Duplicating a PDF Input in the editor reuses its accepted PDF in memory. Each input can then be changed or cleared independently. Undoing deletion restores the accepted PDF along with the node, and Redo removes it again. Never resume a pending read, restore a stale output, or attach a file based on a saved ID or filename.
+- Keep deleted files only for the life of the corresponding editor history entry. Discard these references on graph replacement and page exit. Pipeline JSON and Recipe storage remain unchanged.
+- Explain validation failures and rejected connections in the selected language for keyboard, tap and drag. Dropping a connection on empty space still cancels silently. Show missing preview prerequisites as instructions. Keep real preview errors distinct. A selected connection has a localized heading and one node name per endpoint.
+- Honor reduced motion for panels, feedback and the editor. Verify desktop and touch interactions, including keyboard duplication, Undo/Redo, language switching and reopening drafts.
+
 ## v1.1.6 — Connect steps and trace results
 
 - Selecting a connection exposes Insert step. Only operations with one page input and one page output can be inserted. The original target port, edge data, graph state outside that connection and existing files stay intact. A single history entry changes both ends. Cancel, stale edge and invalid selection leave the graph unchanged.
@@ -166,7 +174,7 @@ Principles:
 
 - one required `pages` input
 - two optional outputs: `selected` and `rest`
-- at least one output must be connected
+- at least one output must be connected to run the pipeline
 - uses the standard page-expression syntax
 - `selected` follows expression order
 - `rest` preserves original order for all unselected pages
