@@ -31,6 +31,7 @@ async function testView(browser,{entry,phone,lang,fixture,directory,encrypted}){
   const click=s=>phone?L(s).tap():L(s).click();
   const waitText=async(sel,re)=>p.waitForFunction(({sel,source})=>new RegExp(source).test(document.querySelector(sel)?.textContent||''),{sel,source:re.source});
   const node=id=>click('.nec-node[data-node-id="'+id+'"]');
+  const port=({nodeId,portId})=>L('.nec-port[data-node-id="'+nodeId+'"][data-port-id="'+portId+'"]');
   async function closeInspector(){
     if(phone){await click('.inspector .mobile-sheet-done');await L('.inspector').waitFor({state:'hidden'});await stable()}
   }
@@ -45,6 +46,10 @@ async function testView(browser,{entry,phone,lang,fixture,directory,encrypted}){
     if(phone)await p.touchscreen.tap(pos.x,pos.y);
     else await p.mouse.click(pos.x,pos.y);
     await L('#insertStepButton').waitFor({state:'visible'});
+    assert.equal(await L(phone?'.inspector .mobile-sheet-title':'#inspectorHeading').innerText(),lang==='ja'?'接続':'Connection');
+    const edge=(await G()).edges.find(e=>e.id===id);
+    const labels=await Promise.all([edge.source,edge.target].map(endpoint=>port(endpoint).getAttribute('aria-label')));
+    assert.deepEqual(await L('.edge-card strong').allTextContents(),labels);
   }
   const sameGraph=async expected=>{const {nodes,edges}=await G();assert.deepEqual({nodes,edges},{nodes:expected.nodes,edges:expected.edges})};
   const openResult=async()=>{
@@ -63,9 +68,31 @@ async function testView(browser,{entry,phone,lang,fixture,directory,encrypted}){
     if(await L('html').getAttribute('lang')!==lang)await click('#languageButton');
     await stable();
     assert.equal(await p.evaluate(()=>PDFPipelineBuilderApp.appVersion),require('../app.config.json').version);
+    assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'light');
+    for(const selector of ['#toast','.inspector','.nec-node']){
+      assert.equal(await L(selector).first().evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+    }
+
+    step='reject duplicate connection with a localized explanation';
+    const original=(await G()).edges.find(edge=>edge.id==='edge-1');
+    for(const endpoint of [original.source,original.target]){
+      if(phone)await port(endpoint).tap();
+      else await port(endpoint).press('Enter');
+    }
+    await waitText('#toast',lang==='ja'?/すでに/:/already connected/);
+    await p.keyboard.press('Escape');
+    if(!phone){
+      step='reject a drag that would create a loop';
+      const before=await G();
+      await port({nodeId:'rotate-1',portId:'out'}).dragTo(port(original.target));
+      await waitText('#toast',lang==='ja'?/ループ/:/loop/);
+      await sameGraph(before);
+    }
 
     step='benign invalid inputs and loaded file retention';
     await node('input-1');
+    await waitText('.inspector .preview-state',/PDF Input/);
+    assert.equal(await L('.inspector .preview-state.error').count(),0);
     const input=L('.inspector .file-picker input');
     const inputNote='.inspector .pdf-input-notice';
     const pdfFile=(buffer,name)=>({name,mimeType:'application/pdf',buffer});
@@ -85,6 +112,28 @@ async function testView(browser,{entry,phone,lang,fixture,directory,encrypted}){
     await waitText(inputNote,lang==='ja'?/前に読み込んだPDF/:/previously loaded PDF/);
     assert.equal((await G()).nodes.find(n=>n.id==='input-1').data.filename,'Review notes.pdf');
     await closeInspector();
+
+    step='duplicate and restore accepted PDF inputs';
+    const originalInput=L('.nec-node[data-node-id="input-1"]');
+    if(phone){
+      await node('input-1');
+      await click('.node-actions-section .tool-button');
+      await closeInspector();
+    }else await originalInput.press('Control+d');
+    assert.equal(await p.evaluate(()=>PDFPipelineBuilderApp.fileStoreSize()),2);
+    assert.equal(await L('#inputFileList .file-chip.loaded').count(),2);
+    await click(phone?'#mobileUndoButton':'#undoButton');
+    if(phone){
+      await node('input-1');
+      await click('.node-actions-section .danger-button');
+      await click('#confirmAcceptButton');
+      await closeInspector();
+    }else await originalInput.press('Delete');
+    assert.equal(await p.evaluate(()=>PDFPipelineBuilderApp.fileStoreSize()),0);
+    if(phone)await click('#mobileUndoButton');
+    else await L('#canvas').press('Control+z');
+    assert.equal(await p.evaluate(()=>PDFPipelineBuilderApp.fileStoreSize()),1);
+    assert.match(await originalInput.locator('.node-summary').innerText(),/Review notes\.pdf/);
 
     step='choose pages and preview';
     await node('select-1');
@@ -191,9 +240,33 @@ async function testView(browser,{entry,phone,lang,fixture,directory,encrypted}){
     await sameGraph(inserted);
     await click('#outputPreviewCloseButton');
 
+    if(!phone){
+      step='save and reopen an unfinished Split, then explain why it cannot run';
+      await click('[data-add-node="split-pages"]');
+      const split=(await G()).nodes.find(n=>n.type==='split-pages');
+      await port(original.source).press('Enter');
+      await port({nodeId:split.id,portId:'in'}).press('Enter');
+      const draft=await G();
+      assert.ok(draft.edges.some(e=>e.target.nodeId===split.id));
+      const [json]=await Promise.all([p.waitForEvent('download'),click('#saveGraphButton')]);
+      await L('#loadGraphInput').setInputFiles({
+        name:json.suggestedFilename(),mimeType:'application/json',buffer:fs.readFileSync(await json.path())
+      });
+      await p.waitForFunction(()=>PDFPipelineBuilderApp.fileStoreSize()===0);
+      await sameGraph(draft);
+      await originalInput.press('Enter');
+      await input.setInputFiles(pdfFile(fixture,'Review notes.pdf'));
+      await p.waitForFunction(()=>PDFPipelineBuilderApp.fileStoreSize()===1);
+      await click('#runButton');
+      await waitText('#resultMessage',lang==='ja'?/分岐.*選択.*残り/:/Selected or Rest.*Split/);
+      assert.ok(await L('#savePdfButton').isDisabled());
+      await click('#languageButton');
+      await waitText('#resultMessage',lang==='ja'?/Selected or Rest.*Split/:/分岐.*選択.*残り/);
+    }
+
     assert.deepEqual(errors,[]);assert.deepEqual(web,[]);
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-    console.log('PASS',label, 'cancel + insertion/undo/redo + rejected inputs + source labels + PDF + Quick Recipe');
+    console.log('PASS',label, 'connections + input duplication/undo + insertion/undo/redo + rejected inputs + source labels + PDF + Quick Recipe');
   }catch(e){throw new Error(label+' · '+step+' · '+e.message.slice(0,310),{cause:e})}
   finally{await context.close()}
 }

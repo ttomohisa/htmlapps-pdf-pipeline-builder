@@ -118,3 +118,9 @@ The preset layout reads the canvas dimensions before creating new nodes. This ac
 ## v1.1.10
 
 The app uses the existing NodeCanvas pending-connection callback to focus the pressed port on a touch start or a change of endpoint. It leaves keyboard focus alone on cancellation, completion and drag gestures. The shared editor and saved graph format stay unchanged.
+
+## Drafts and PDF Input history
+
+Opening an editable graph allows missing required connections, including a Split without an outgoing edge. Execution validates the whole graph for both the canvas and Quick Recipes.
+
+The editor keeps accepted PDF records in the runtime file map. Duplicating an input shares its read-only record under a new node ID. Removing an input associates that record with the exact inverse history snapshot in a `WeakMap`. Undo and Redo restore the record before the editor renders the node. Evicting the snapshot releases the history reference. Graph replacement and page exit reset this map along with the runtime files. Pending reads and generated results stay outside history.

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Reopen unfinished Split steps from Pipeline JSON and Recipes. Running still requires a connected Split output.
+- Keep the loaded PDF when duplicating a PDF Input or undoing its deletion. Each copy can be changed independently.
+- Explain validation failures and rejected connections in Japanese and English. Label each endpoint once in the Connection panel and show missing preview prerequisites as guidance.
+- Respect reduced motion and keep the connection panel open after a tap on phones.
+
 ## 1.1.10 - 2026-12-28
 
 - Tap a connector to focus it and start a connection. To cancel, tap the same connector again or press Esc.
@@ -15,6 +22,7 @@
 ## 1.1.7 - 2026-12-26
 
 - Merge inputs A–F have separate labelled targets. Connection buttons expose their pressed state, and editor announcements follow the selected language.
+- Make version details, source and the license available offline in Help. Add a version-only copy action with a manual fallback when clipboard access is denied.
 
 ## 1.1.6
 
@@ -55,10 +63,7 @@
 - Fix Japanese-only accessible names in English mode for Help, desktop/mobile zoom controls, dialog close buttons, and output previews. Localize labeled regions and synchronize icon tooltips on initial load and repeated JA/EN switches.
 - Add regression coverage for both languages and all generated release variants; keep PDF processing, graph schemas, dependencies, CSP, and the local-processing badge unchanged.
 
-## Unreleased
-
-- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
-- Add a version-only copy action with a manual fallback when clipboard access is denied.
+## 1.1.0
 
 - Add localized Inspector skip/enable controls and visible skipped status for the nine unary page-processing nodes. Reuse Core disabled/history/persistence and pass-through behavior; retain settings, required connections, and existing schemas.
 - Fix late Run completions restoring stale downloads and older PDF loads overwriting newer bytes/metadata. Guard progress, errors, cleanup, graph/file replacement, detach, deletion, and isolated Recipe output with request ownership; preserve the accepted file when replacement fails.
