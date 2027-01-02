@@ -1,0 +1,1 @@
+protected.pdf and owner-only.pdf are synthetic, one-page AES-256 fixtures (PyMuPDF 1.26.6). Both have the owner password `fixture-owner`; the user passwords are `fixture-user` and empty, respectively. They contain only the text “PDF Pipeline Builder test” and exercise the existing protected-input rejection.

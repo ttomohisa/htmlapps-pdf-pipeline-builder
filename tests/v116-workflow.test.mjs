@@ -1,3 +1,4 @@
+import writerSource from './helpers/built-writer.cjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -13,7 +14,7 @@ function between(from, to) {
 function setup() {
   // Real Core, registry and bundled PDF parser; no filesystem/network input at runtime.
   const context = vm.createContext({ Uint8Array, ArrayBuffer, TextEncoder, TextDecoder, console: { warn() {}, error() {} } });
-  vm.runInContext(fs.readFileSync(new URL('../src/vendor/pdf-lib.min.js', import.meta.url), 'utf8'), context);
+  vm.runInContext(writerSource, context);
   const run = code => vm.runInContext(code, context);
   run(core+`;const Core=NodeEditorCore;const t=(key,params={})=>key+JSON.stringify(params);const canvas={};\n`
       + between('    const OVERLAY_POSITIONS=', '    const translator=')+'\n'
@@ -24,7 +25,7 @@ function setup() {
       + source.split('\n').find(l=>l.startsWith('    function mergeInputCount('))+'\n'
       + source.split('\n').find(l=>l.startsWith('    function mergeInputPortIds('))+'\n'
       + between('    function describePageSource(', '    function appendPageSource('));
-  return { run };
+  return { run, context };
 }
 const plain = v => JSON.parse(JSON.stringify(v));
 test('only eligible unary page steps can splice one selected edge; coordinates/edge metadata survive', () => {
@@ -94,7 +95,8 @@ test('page lineage is derived from accepted input bytes, survives reordering and
   for (const state of [out.empty,out.missing,out.impossible]) assert.deepEqual(state,{kind:'unknown'});
 });
 test('PDF read maps empty, wrong type, unparsable, encrypted, inaccessible and no-page inputs separately', async () => {
-  const {run}=setup();
+  const {run, context}=setup();
+  context.protectedSamples=['protected','owner-only'].map(name=>new Uint8Array(fs.readFileSync(new URL(`../tests-fixtures/${name}.pdf`,import.meta.url))));
   const out=plain(await run(`(async()=>{
     const file=(text,{name='ordinary.pdf',type='application/pdf'}={})=>({name,type,arrayBuffer:async()=>new TextEncoder().encode(text).buffer});
     const result=async f=>{try{return await readPdfInput(f,()=>true)}catch(error){return error.key}};
@@ -102,12 +104,10 @@ test('PDF read maps empty, wrong type, unparsable, encrypted, inaccessible and n
       result(file('just ordinary text')),result({...file(''),arrayBuffer:()=>Promise.reject(Error('read failed'))})]);
     const zero=await PDFLib.PDFDocument.create();
     bad.push(await result({...file(''),arrayBuffer:()=>zero.save({addDefaultPage:false})}));
-    const original=PDFLib.PDFDocument.load;
-    PDFLib.PDFDocument.load=async()=>{throw new PDFLib.EncryptedPDFError()};
-    try{bad.push(await result(file('encrypted fixture mocked at parser boundary')))}finally{PDFLib.PDFDocument.load=original}
+    for(const bytes of protectedSamples)bad.push(await result({...file(''),arrayBuffer:async()=>bytes.buffer}));
     return bad;
   })()`));
-  assert.deepEqual(out,['pdfEmpty','fileTypeError','pdfMalformed','pdfReadFailed','pdfNoPages','pdfEncrypted']);
+  assert.deepEqual(out,['pdfEmpty','fileTypeError','pdfMalformed','pdfReadFailed','pdfNoPages','pdfEncrypted','pdfEncrypted']);
 });
 test('stale reads stop before parsing and unknown open errors are not called corrupt', async () => {
   const {run}=setup();

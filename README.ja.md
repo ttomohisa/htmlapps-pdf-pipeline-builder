@@ -111,7 +111,6 @@ PDFはブラウザー内で処理します。ファイルはアップロード�
 .
 ├─ src/index.template.html          # アプリ本体テンプレート
 ├─ src/vendor/node-editor-core.mjs # Node Editor Core 1.0.0
-├─ src/vendor/pdf-lib.min.js        # 内包済みpdf-lib
 ├─ app.config.json                  # アプリ情報 / ビルド方針
 ├─ dependencies.json                # 依存定義
 ├─ dependencies.lock.json           # 固定バージョン / ハッシュ
@@ -129,7 +128,7 @@ PDFはブラウザー内で処理します。ファイルはアップロード�
 build-standalone.bat
 ```
 
-開発中の高速ローカルビルドには `node build.mjs` も利用できます。GitHub Actionsの正式ビルド経路は上記PowerShellビルダーです。
+`npm run build` はCIと同じPowerShellビルダーを使い、ロックと照合した単一HTMLを生成します。macOS・Linuxでは先にPowerShell 7（`pwsh`）とtarをインストールしてください。次のテストは生成したHTMLを使用します。
 
 テスト:
 
@@ -163,6 +162,7 @@ GitHub Actionsと同等のリポジトリ検証は、Windows / PowerShellで次�
 
 - Watermarkのカスタム文字はASCII文字に限定しています。現在は日本語フォントなどのカスタムフォント埋め込みは行いません。
 - 電子署名付きPDFを加工すると署名は無効になる場合があります。
+- ページの抽出は墨消しではありません。フォームや非表示レイヤーの見え方も変わることがあるので、共有前に出力を確認してください。
 - 出力PDFはページを再構成するため、しおり、添付ファイル、フォーム、署名、Outlineなどの文書レベル情報を引き継げない場合があります。
 - 大容量PDFや複雑な分岐を持つPipelineでは、完全ローカル処理のため端末メモリを多く使用します。
 - Recipeはブラウザー内保存です。バックアップ、別端末への移動、Git管理にはPipeline JSONを使ってください。
@@ -172,8 +172,8 @@ GitHub Actionsと同等のリポジトリ検証は、Windows / PowerShellで次�
 
 | ライブラリ | バージョン | ライセンス | 用途 |
 | --- | ---: | --- | --- |
-| pdf-lib | 1.17.1 | MIT | PDF読み込み、ページ複製・変換、文書加工、PDF生成 |
-| PDF.js | 6.2.108 | Apache-2.0 | 途中結果 / 出力PDFのCanvasプレビュー描画 |
+| @cantoo/pdf-lib | 2.11.1 | MIT | PDF読み込み、ページ複製・変換、文書加工、PDF生成 |
+| PDF.js | 6.5.438 | Apache-2.0 | 途中結果 / 出力PDFのCanvasプレビュー描画 |
 | Node Editor Core | 1.0.0 | Project source | Graph編集、Port / Edge、選択、Viewport、Undo / Redo、MiniMap、保存形式 |
 
 実行時CDNから依存ライブラリを読み込みません。詳細は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照してください。

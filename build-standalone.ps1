@@ -94,8 +94,8 @@ function Get-NpmPackage([string]$PackageName, [string]$Version) {
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $extractRoot
     New-Item -ItemType Directory -Force -Path $extractRoot | Out-Null
     Write-Step "Extracting $PackageName@$Version"
-    & tar.exe -xzf $archivePath -C $extractRoot
-    if ($LASTEXITCODE -ne 0) { throw "tar.exe failed while extracting $archivePath" }
+    & $tarCommand.Source -xzf $archivePath -C $extractRoot
+    if ($LASTEXITCODE -ne 0) { throw "tar failed while extracting $archivePath" }
   }
 
   $packageJsonPath = Join-Path $packageDir "package.json"
@@ -181,9 +181,8 @@ function Get-RelativeAssetPath([string]$PackageRoot, [string]$ConfiguredPath) {
   return $assetFull
 }
 
-if (-not (Get-Command tar.exe -ErrorAction SilentlyContinue)) {
-  throw "tar.exe was not found. Use a current Windows 10/11 environment, or install bsdtar and expose it as tar.exe."
-}
+$tarCommand = Get-Command tar.exe -CommandType Application -TotalCount 1 -ErrorAction SilentlyContinue
+if (-not $tarCommand) { $tarCommand = Get-Command tar -CommandType Application -TotalCount 1 -ErrorAction Stop }
 
 if (-not (Test-Path -LiteralPath $AppIconPath -PathType Leaf)) {
   throw "Canonical app icon was not found: $AppIconPath"

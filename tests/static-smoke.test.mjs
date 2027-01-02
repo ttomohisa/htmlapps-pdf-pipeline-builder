@@ -200,3 +200,15 @@ test('v0.5.0 uses SVG icon controls for canvas display helpers',()=>{
   assert.match(template,/setAttribute\('aria-label',helperLabel\)/);
   assert.match(template,/setAttribute\('aria-label',gridLabel\)/);
 });
+
+test('offline credits match the locked writer and its component licenses are embedded',()=>{
+  const info=JSON.parse(fs.readFileSync(path.join(root,'src/app-info.json'),'utf8'));
+  const lock=JSON.parse(fs.readFileSync(path.join(root,'dependencies.lock.json'),'utf8')).dependencies;
+  for(const d of lock){
+    const id=d.package+' '+d.version;
+    assert.ok(info.sources.some(entry=>entry.component===id && entry.sha256===d.tarballSha256),id);
+    assert.ok(dist.includes(id));
+  }
+  // Part of html-entities' upstream license; an npm package name alone is not a notice.
+  assert.ok(dist.includes('Copyright 2019 Tao Qiufeng'));
+});

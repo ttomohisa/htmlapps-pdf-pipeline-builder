@@ -9,6 +9,6 @@ PDF Pipeline Builder processes source PDFs and generated PDFs locally in the bro
 - Recipes use browser-local `localStorage` and strip PDF Input filename/page-count metadata before storage.
 - No account, analytics, telemetry, upload API, or runtime CDN is required.
 - Generated PDF bytes stay in browser memory until the user explicitly saves them.
-- `pdf-lib` is embedded in the standalone HTML at build time.
+- `@cantoo/pdf-lib` and `pdfjs-dist` are embedded in the standalone HTML at build time.
 
 Please use GitHub private vulnerability reporting for security issues once the repository is public.
