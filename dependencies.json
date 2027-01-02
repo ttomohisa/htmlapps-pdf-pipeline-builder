@@ -3,10 +3,10 @@
   "dependencies": [
     {
       "id": "pdf-lib",
-      "package": "pdf-lib",
-      "version": "1.17.1",
+      "package": "@cantoo/pdf-lib",
+      "version": "2.11.1",
       "license": "MIT",
-      "homepage": "https://pdf-lib.js.org/",
+      "homepage": "https://github.com/cantoo-scribe/pdf-lib",
       "assets": [
         {
           "key": "runtime",
@@ -24,7 +24,7 @@
     {
       "id": "pdfjs",
       "package": "pdfjs-dist",
-      "version": "6.2.108",
+      "version": "6.5.438",
       "license": "Apache-2.0",
       "homepage": "https://mozilla.github.io/pdf.js/",
       "assets": [

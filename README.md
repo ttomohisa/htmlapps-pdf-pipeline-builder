@@ -113,7 +113,6 @@ A verified push to `main` can publish a new release after the Pages job succeeds
 .
 ├─ src/index.template.html          # Application template
 ├─ src/vendor/node-editor-core.mjs # Node Editor Core 1.0.0
-├─ src/vendor/pdf-lib.min.js        # Embedded pdf-lib runtime
 ├─ app.config.json                  # App metadata / build policy
 ├─ dependencies.json                # Dependency declaration
 ├─ dependencies.lock.json           # Pinned dependency lock + hashes
@@ -131,7 +130,7 @@ Release build on Windows:
 build-standalone.bat
 ```
 
-For a fast developer-side local build, `node build.mjs` is also available. The GitHub Actions release path uses the PowerShell builder above.
+With Node.js, `npm run build` runs the same lock-verified PowerShell builder as CI. On macOS / Linux, install PowerShell 7 (`pwsh`) and tar first. Then run the tests against the generated HTML.
 
 Test:
 
@@ -165,6 +164,7 @@ For use with the network completely disconnected, open the generated `pdf-pipeli
 
 - Custom Watermark text is limited to ASCII characters because the app uses the embedded standard PDF font and does not embed custom Japanese fonts.
 - PDF editing can invalidate digital signatures.
+- Extracting pages is not redaction. Forms and hidden layers may look different in the output; check the saved PDF before sharing it.
 - Bookmarks, attachments, forms, signatures, outlines, and other document-level structures are not guaranteed to be preserved when pages are rebuilt into a new output PDF.
 - Large PDFs and complex multi-branch Pipelines can consume substantial device memory because processing is fully local.
 - Recipe storage is browser-local. Use Pipeline JSON for backup, transfer, or Git-based storage.
@@ -174,8 +174,8 @@ For use with the network completely disconnected, open the generated `pdf-pipeli
 
 | Library | Version | License | Purpose |
 | --- | ---: | --- | --- |
-| pdf-lib | 1.17.1 | MIT | Local PDF loading, page copying, transformation, document overlays, and output generation |
-| PDF.js | 6.2.108 | Apache-2.0 | Local Canvas rendering for intermediate and output PDF previews |
+| @cantoo/pdf-lib | 2.11.1 | MIT | Local PDF loading, page copying, transformation, document overlays, and output generation |
+| PDF.js | 6.5.438 | Apache-2.0 | Local Canvas rendering for intermediate and output PDF previews |
 | Node Editor Core | 1.0.0 | Project source | Graph editing, ports/edges, selection, viewport, Undo / Redo, MiniMap, and serialization |
 
 No dependency is loaded from a runtime CDN. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.

@@ -7,6 +7,11 @@
 - Explain validation failures and rejected connections in Japanese and English. Label each endpoint once in the Connection panel and show missing preview prerequisites as guidance.
 - Respect reduced motion and keep the connection panel open after a tap on phones.
 
+## 1.1.11 - 2027-01-02
+
+- Switch PDF writing to @cantoo/pdf-lib 2.11.1 and the offline preview renderer to PDF.js 6.5.438. Existing workflows, Recipes and the policy for protected files are unchanged.
+- Use the same verified standalone build for npm and Releases. Test the actual bundled writer, and update preview tooling to Playwright 1.66.1 and Wrangler 4.177.0.
+
 ## 1.1.10 - 2026-12-28
 
 - Tap a connector to focus it and start a connection. To cancel, tap the same connector again or press Esc.

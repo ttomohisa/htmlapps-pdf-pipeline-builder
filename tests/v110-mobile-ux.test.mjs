@@ -69,8 +69,10 @@ test('mobile sheets remain dismissible and the primary action exposes generated 
   assert.doesNotMatch(source,/id="previewDialogFrame"/);
   assert.doesNotMatch(source,/id="outputPreviewFrame"/);
   const pdfjs=deps.dependencies.find(item=>item.id==='pdfjs');
-  assert.equal(pdfjs?.version,'6.2.108');
+  assert.equal(pdfjs?.version,'6.5.438');
   assert.equal(pdfjs?.package,'pdfjs-dist');
   const pdfLib=deps.dependencies.find(item=>item.id==='pdf-lib');
+  assert.equal(pdfLib?.package,'@cantoo/pdf-lib');
+  assert.equal(pdfLib?.version,'2.11.1');
   assert.equal(pdfLib?.assets?.find(asset=>asset.key==='runtime')?.compression,'auto');
 });

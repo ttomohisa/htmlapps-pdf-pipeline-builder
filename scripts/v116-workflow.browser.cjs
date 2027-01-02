@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('n
 const {pathToFileURL}=require('node:url');
 const pw=require('playwright');
 const pdf=vm.createContext({Uint8Array,ArrayBuffer,TextEncoder,TextDecoder,console});
-vm.runInContext(fs.readFileSync('src/vendor/pdf-lib.min.js','utf8'),pdf);
+vm.runInContext(require('../tests/helpers/built-writer.cjs'),pdf);
 const docApi=vm.runInContext('PDFLib.PDFDocument',pdf);
 
 async function documentBytes(name,n){
@@ -280,7 +280,7 @@ async function testView(browser,{entry,phone,lang,fixture,directory,encrypted}){
     if(directory)fs.mkdirSync(directory,{recursive:true});
     for(const entry of entries)for(const phone of [false,true]){
       const languages=process.env.PPB_ALL_LOCALES?['ja','en']:[phone?'ja':'en'];
-      for(const lang of languages)await testView(browser,{entry,phone,lang,fixture,directory,encrypted:process.env.PPB_ENCRYPTED_PDF});
+      for(const lang of languages)await testView(browser,{entry,phone,lang,fixture,directory,encrypted:process.env.PPB_ENCRYPTED_PDF||'tests-fixtures/protected.pdf'});
     }
   }finally{await browser.close()}
 })().catch(e=>{console.error(e.message);process.exitCode=1});

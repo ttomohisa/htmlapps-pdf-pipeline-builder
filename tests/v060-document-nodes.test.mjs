@@ -1,3 +1,4 @@
+import writerSource from './helpers/built-writer.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,7 +31,7 @@ function evaluatorContext(graph,loadedFiles){
   const context={console,TextEncoder,TextDecoder,Uint8Array,ArrayBuffer,Map,Set,Math,Number,String,Array,Object,Error};
   context.globalThis=context;
   vm.createContext(context);
-  vm.runInContext(fs.readFileSync(path.join(root,'src/vendor/pdf-lib.min.js'),'utf8'),context);
+  vm.runInContext(writerSource,context);
   context.fileStore=new Map(loadedFiles);
   context.OVERLAY_POSITIONS=['top-left','top-center','top-right','bottom-left','bottom-center','bottom-right'];
   context.STAMP_TEXTS=['DRAFT','CONFIDENTIAL','COPY','INTERNAL','SAMPLE','APPROVED'];
@@ -46,7 +47,7 @@ function materializerContext(){
   const context={console,TextEncoder,TextDecoder,Uint8Array,ArrayBuffer,setTimeout,clearTimeout};
   context.globalThis=context;
   vm.createContext(context);
-  vm.runInContext(fs.readFileSync(path.join(root,'src/vendor/pdf-lib.min.js'),'utf8'),context);
+  vm.runInContext(writerSource,context);
   for(const name of ['normalizeRotation','pageVisualRotation','visualPageSize','visualToRawPoint','positionedBaseline']) vm.runInContext(extractFunction(name),context);
   vm.runInContext('async '+extractFunction('drawPageOverlays'),context);
   vm.runInContext('async '+extractFunction('materializePageRefs'),context);

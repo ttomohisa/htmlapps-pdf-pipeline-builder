@@ -14,9 +14,8 @@ $LockPath = Join-Path $Root "dependencies.lock.json"
 $CacheRoot = Join-Path $Root ".cache"
 New-Item -ItemType Directory -Force -Path $CacheRoot | Out-Null
 
-if (-not (Get-Command tar.exe -ErrorAction SilentlyContinue)) {
-  throw "tar.exe was not found. Use a current Windows 10/11 environment, or install bsdtar and expose it as tar.exe."
-}
+$tarCommand = Get-Command tar.exe -CommandType Application -TotalCount 1 -ErrorAction SilentlyContinue
+if (-not $tarCommand) { $tarCommand = Get-Command tar -CommandType Application -TotalCount 1 -ErrorAction Stop }
 
 $config = Read-DependencyJson $DependenciesPath
 $dependencies = @($config.dependencies)
@@ -40,7 +39,7 @@ foreach ($selectedId in @($selectedIds.Keys)) {
 }
 
 function Get-ValidatedLockEntry([object]$Dependency) {
-  $id = [string]$Dependency.id
+  $dependencyId = [string]$Dependency.id
   $packageName = [string]$Dependency.package
   $version = [string]$Dependency.version
   Write-Host "[Dependency Lock] Resolving $packageName@$version" -ForegroundColor Cyan
@@ -80,8 +79,8 @@ function Get-ValidatedLockEntry([object]$Dependency) {
 
   Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $extractRoot
   New-Item -ItemType Directory -Force -Path $extractRoot | Out-Null
-  & tar.exe -xzf $archivePath -C $extractRoot | Out-Null
-  if ($LASTEXITCODE -ne 0) { throw "tar.exe failed while extracting $archivePath" }
+  & $tarCommand.Source -xzf $archivePath -C $extractRoot | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "tar failed while extracting $archivePath" }
 
   $packageJsonPath = Join-Path $packageDir "package.json"
   if (-not (Test-Path $packageJsonPath)) { throw "package.json was not found in $packageDir" }
@@ -101,7 +100,7 @@ function Get-ValidatedLockEntry([object]$Dependency) {
   }
 
   $entry = [ordered]@{
-    id = $id
+    id = $dependencyId
     package = $packageName
     version = $version
     tarballSha256 = (Get-Sha256FileHex $archivePath)
@@ -112,19 +111,19 @@ function Get-ValidatedLockEntry([object]$Dependency) {
 
 $newEntries = @()
 foreach ($dependency in $dependencies) {
-  $id = [string]$dependency.id
-  $shouldSync = $syncAll -or $selectedIds.ContainsKey($id)
+  $dependencyId = [string]$dependency.id
+  $shouldSync = $syncAll -or $selectedIds.ContainsKey($dependencyId)
   if ($shouldSync) {
     $newEntries += Get-ValidatedLockEntry $dependency
     continue
   }
 
-  if (-not $existingById.ContainsKey($id)) {
-    throw "dependencies.lock.json has no entry for '$id'. Run .\\scripts\\sync-dependency-lock.ps1 -Id $id (or without -Id to sync all dependencies)."
+  if (-not $existingById.ContainsKey($dependencyId)) {
+    throw "dependencies.lock.json has no entry for '$dependencyId'. Run .\\scripts\\sync-dependency-lock.ps1 -Id $dependencyId (or without -Id to sync all dependencies)."
   }
-  $existing = $existingById[$id]
+  $existing = $existingById[$dependencyId]
   if ([string]$existing.package -ne [string]$dependency.package -or [string]$existing.version -ne [string]$dependency.version) {
-    throw "Lock entry for '$id' does not match dependencies.json. Sync that dependency before continuing."
+    throw "Lock entry for '$dependencyId' does not match dependencies.json. Sync that dependency before continuing."
   }
   $newEntries += $existing
 }
